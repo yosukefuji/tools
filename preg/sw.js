@@ -1,4 +1,4 @@
-const CACHE = 'preg-20261201-r45';
+const CACHE = 'preg-20261201-r46';
 const ASSETS = [
   './',
   './index.html',
