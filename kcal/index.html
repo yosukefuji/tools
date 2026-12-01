@@ -660,9 +660,12 @@ function calc(){
   }
   const pb = useAdj ? aw : tw;
   const protLo = protShown;
-  if (protLo > 90){
-    notes.push('院内食では<b>届かないかも</b>。栄養補助食品（メイバランスなど）・経腸栄養剤を足す');
-    more.push('たんぱく質 ' + Math.round(protLo) + ' g は常食や高たんぱく食では届かないことがある。院内の約束食事箋の上限を確かめる。');
+  if (protLo > 110){
+    notes.push('院内食では<b>届かない</b>。栄養補助食品（メイバランスなど）・経腸栄養剤を足す');
+    more.push('たんぱく質 ' + Math.round(protLo) + ' g は院内食の上限（高たんぱく食 110 g）を超える。');
+  } else if (protLo > 85){
+    notes.push('ふつうの食事では<b>届かない</b>。高たんぱく食（2500kcal・110g）か、栄養補助食品を足す');
+    more.push('院内食のたんぱく質は、常食A・糖尿病食26単位の 85 g が上限。高たんぱく食は 2500 kcal なので、エネルギーの指示と合わなければ栄養補助食品を足す。');
   }
 
   if (bmi < 18.5 && !refeed) notes.push('やせ：<b>実際に食べた量</b>を追う。長く食べていなければ「強い低栄養」に');
