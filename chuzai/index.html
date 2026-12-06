@@ -384,8 +384,8 @@ html[data-screen=play] .link{color:#cfe0e8}
 /* 場面転換：暗転して場所の名前を出す */
 #scenecut{position:fixed;inset:0;z-index:70;background:#000;color:#fff;display:grid;place-items:center;animation:cut 2.4s ease-in-out forwards}
 #scenecut span{font-size:30px;font-weight:800;letter-spacing:.3em;padding-left:.3em;animation:cutt 2.4s ease-in-out forwards}
-@keyframes cut{0%{opacity:0}15%{opacity:1}72%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes cutt{0%,15%{opacity:0;transform:translateY(8px)}35%,68%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes cut{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}   /* 最初から真っ暗にする（次の画面を先に見せない） */
+@keyframes cutt{0%,12%{opacity:0;transform:translateY(8px)}32%,66%{opacity:1;transform:none}100%{opacity:0}}
 .banner.fadein{animation:bfade 1.4s ease-out}
 /* 推理で分かった瞬間：判子と一文を大きく */
 #stamp{position:fixed;inset:0;z-index:65;background:rgba(5,10,16,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;animation:bfade .25s}
@@ -399,6 +399,8 @@ html[data-screen=play] .link{color:#cfe0e8}
 /* 会話が終わったら、一度画面を消してから次を出す */
 #main{transition:opacity .45s ease-out}
 body.cvgap #main{opacity:0;transition:none;pointer-events:none}
+#tapblock{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(5,10,16,.55);cursor:pointer;animation:bfade .3s}
+#tapblock span{color:#cfe0e8;font-size:14px;letter-spacing:.12em;opacity:.8;animation:bl 1.6s infinite}
 .home .upd{text-align:center;color:#a9c3d1;font-size:12px;letter-spacing:.06em;margin-top:2px}
 /* 夜明け（エピローグ）は明るく */
 html[data-dawn] #hero::after{background:linear-gradient(rgba(10,24,40,.25),rgba(10,24,40,.45))!important}
@@ -741,9 +743,21 @@ function band(){
   document.documentElement.style.setProperty('--bh', $('band').offsetHeight+'px');
 }
 
+/* 移動や会話の終わりで、画面を一度消してから出し直す */
+function navGap(){ document.body.classList.add('cvgap'); clearTimeout(navGap.t); navGap.t=setTimeout(function(){ document.body.classList.remove('cvgap'); },380); }
+/* 会話の終わりの区切り：画面を消して止まり、タップするまで次へ進まない（次の会話も移動も起こらない） */
+function cvBreak(then){
+  document.body.classList.add('cvgap');
+  var b=document.createElement('div'); b.id='tapblock'; b.innerHTML='<span>タップで続ける</span>';
+  b.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); b.remove(); document.body.classList.remove('cvgap'); if(then) then(); });
+  document.body.appendChild(b);
+}
 function heroUrl(){ var t=(ART!=='a')&&ART_SET&&ART_SET.title_bg; return t&&t.charAt(0)!=='<' ? t : 'art/title/island.webp'; }
 function render(){
   document.documentElement.setAttribute('data-screen', UI.screen);
+  var vk=UI.screen+'|'+UI.tab+'|'+(UI.place||'')+'|'+(UI.person||'');
+  if(window.__vk && window.__vk!==vk && UI.screen!=='prologue') navGap();
+  window.__vk=vk;
   var ca=(UI.screen==='play'&&UI.tab==='deduce'&&CASE&&S)?curAct():null, dawn=!!(ca&&ca.dawn);
   if(dawn) document.documentElement.setAttribute('data-dawn','1'); else document.documentElement.removeAttribute('data-dawn');
   if(UI.screen==='home'||UI.screen==='play'||UI.screen==='intro'||UI.screen==='end'||UI.screen==='cont'||UI.screen==='settings'){ var hu=(UI.screen==='end'||dawn) ? 'art/title/island_calm.webp' : heroUrl(); if($('hero').getAttribute('data-u')!==hu){ $('hero').setAttribute('data-u',hu); $('hero').style.backgroundImage='url("'+hu+'")'; } }
@@ -783,7 +797,7 @@ function inProgress(){
 }
 function viewHome(){
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 2026/12/6 14:24</div></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 2026/12/6 14:37</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
@@ -944,8 +958,8 @@ function cvAdvance(){
     if(w._home&&w._home.parentNode){ w._home.parentNode.replaceChild(w,w._home); (w._gated||[]).forEach(function(n){ n.classList.remove('gated'); }); }
     w.classList.add('done'); w.classList.remove('adv'); w.innerHTML=''; w.classList.add('cvq');
     S.read=S.read||{}; S.read[k]=1; save();
-    document.body.classList.add('cvgap'); clearTimeout(cvAdvance.t); cvAdvance.t=setTimeout(function(){ document.body.classList.remove('cvgap'); },500);
-    if(/^a:.+:[es]$/.test(k) && UI.screen==='play' && UI.tab==='deduce'){ actions.pnext(); render(); return true; }
+    if(/^a:.+:[es]$/.test(k) && UI.screen==='play' && UI.tab==='deduce'){ cvBreak(function(){ actions.pnext(); render(); }); return true; }
+    cvBreak();
     try{ w.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
   }
   return true;
