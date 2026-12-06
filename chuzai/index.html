@@ -380,6 +380,8 @@ html[data-screen=play] .link{color:#cfe0e8}
 .bigsp .fig{height:100%;aspect-ratio:1/1;border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.55)}
 .bigsp .fig svg,.bigsp .fig img{display:block;width:100%;height:100%;object-fit:cover}
 .bigsp .fig.in{animation:bfade .45s ease-out}
+.bigimg{display:flex;justify-content:center;margin-bottom:8px;pointer-events:none}
+.bigimg img{display:block;max-width:100%;max-height:min(34vh,280px);width:auto;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.55);margin:0}
 /* 手がかりが加わった行は赤で */
 .advwin.clue{border-color:#e0524a;box-shadow:0 0 0 2px rgba(224,82,74,.45),0 4px 16px rgba(0,0,0,.4)}
 .advwin.clue .tx{color:#ff8a80;font-weight:800}
@@ -801,7 +803,7 @@ function inProgress(){
 }
 function viewHome(){
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第6版（2026/12/6 14:53）</div></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第7版（2026/12/6 19:22）</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
@@ -908,13 +910,13 @@ function bigOf(who, partner){
   return (partner && partner!==YOUP && partner.name!=='駐在') ? partner : null;
 }
 function cvLines(p, text){
-  var L=[], li=[], max=cvMax();
+  var L=[], li=[], max=cvMax(), img=null;
   function flush(){ if(li.length){ L.push({k:'li',t:li.map(esc).join('<br>')}); li=[]; } }
   String(text).split('\n').forEach(function(l){
     l=l.trim(); if(!l) return;
     if(l.charAt(0)==='・'){ li.push(l); return; }
     flush();
-    var im=l.match(/^\[\[img:(.+)\]\]$/); if(im){ L.push({k:'img',t:'<img src="'+esc(im[1])+'" alt="">'}); return; }
+    var im=l.match(/^\[\[img:(.+)\]\]$/); if(im){ img=im[1]; L.imgFrom=L.length; return; }
     if(/^【ノートに/.test(l)){ L.push({k:'clue',t:esc(l)}); return; }
     var who=p, m=l.match(/^(駐在|ほたる|子どもたち|ひなた|洲崎|磯村|汐田|トメ)「/);
     if(m){ who=spkr(m[1]); l=l.slice(m[0].length-1); }
@@ -925,6 +927,7 @@ function cvLines(p, text){
     } else splitJa(endP(l),max).forEach(function(c){ L.push({k:'nar',t:esc(c)}); });
   });
   flush();
+  if(img) L.forEach(function(x,i){ if(i>=L.imgFrom) x.img=img; });
   return L;
 }
 function cvStack(L){
@@ -935,7 +938,7 @@ function cvStack(L){
 }
 function advInner(L, i){
   var x=L[i], prev=i>0?L[i-1]:null;
-  return '<div class="lgbox"></div>'+bigHtml(x.big, !prev||nmOf(prev.big)!==nmOf(x.big))+'<div class="advav">'+(x.k==='say'?'<div class="av">'+x.av+'</div><span class="who">'+x.n+'</span>':'')+'<div class="bt"><button class="bkb" type="button"'+(i===0?' disabled':'')+'>‹ もどる</button><button class="lgb" type="button">ログ</button></div></div>'+
+  return '<div class="lgbox"></div>'+(x.img?'<div class="bigimg"><img src="'+esc(x.img)+'" alt=""></div>':bigHtml(x.big, !prev||nmOf(prev.big)!==nmOf(x.big)))+'<div class="advav">'+(x.k==='say'?'<div class="av">'+x.av+'</div><span class="who">'+x.n+'</span>':'')+'<div class="bt"><button class="bkb" type="button"'+(i===0?' disabled':'')+'>‹ もどる</button><button class="lgb" type="button">ログ</button></div></div>'+
     '<div class="advwin'+(x.k==='say'?'':x.k==='clue'?' nar clue':' nar')+'"><div class="tx">'+x.t+'</div>'+
     '</div>';
 }
