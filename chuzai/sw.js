@@ -1,4 +1,4 @@
-const CACHE = 'chuzai-v1';  // build.py が app.json の version から埋める
+const CACHE = 'chuzai-v2';  // build.py が app.json の version から埋める
 const ASSETS = [
   './',
   './index.html',
@@ -36,7 +36,17 @@ const ASSETS = [
   './art/c/sil_tome.svg',
   './art/c/sil_you.svg',
   './art/title/island.webp',
-  './art/title/island_calm.webp'
+  './art/title/island_calm.webp',
+  './sound/bgm_dawn.mp3',
+  './sound/bgm_deduce.mp3',
+  './sound/bgm_night.mp3',
+  './sound/clue.mp3',
+  './sound/door.mp3',
+  './sound/ng.mp3',
+  './sound/ok.mp3',
+  './sound/scene.mp3',
+  './sound/stamp.mp3',
+  './sound/thunder.mp3'
 ];
 
 // インストール時はHTTPキャッシュを迂回して取り直す

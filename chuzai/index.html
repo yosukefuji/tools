@@ -369,6 +369,35 @@ html[data-screen=play] .link{color:#cfe0e8}
 .banner.sm{max-width:300px;margin-left:auto;margin-right:auto}
 .banner.sm.pb{max-width:230px}
 .banner.sm svg,.banner.sm img{width:100%;height:auto;display:block}
+/* 会話欄：文が長くても大きさを変えない（長い文は分けて送る） */
+.advwin{height:var(--cwh);min-height:0;overflow:hidden}
+.advwin .tx{word-break:keep-all;overflow-wrap:normal}
+.advwin .tx .ph{white-space:nowrap}
+/* 話している人（または話し相手）を、会話欄の上に大きく */
+.bigsp{display:flex;justify-content:center;align-items:flex-end;height:min(34vh,280px);margin-bottom:8px;pointer-events:none}
+.bigsp .fig{height:100%;aspect-ratio:1/1;border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+.bigsp .fig svg,.bigsp .fig img{display:block;width:100%;height:100%;object-fit:cover}
+.bigsp .fig.in{animation:bfade .45s ease-out}
+/* 手がかりが加わった行は赤で */
+.advwin.clue{border-color:#e0524a;box-shadow:0 0 0 2px rgba(224,82,74,.45),0 4px 16px rgba(0,0,0,.4)}
+.advwin.clue .tx{color:#ff8a80;font-weight:800}
+/* 場面転換：暗転して場所の名前を出す */
+#scenecut{position:fixed;inset:0;z-index:70;background:#000;color:#fff;display:grid;place-items:center;animation:cut 2.4s ease-in-out forwards}
+#scenecut span{font-size:30px;font-weight:800;letter-spacing:.3em;padding-left:.3em;animation:cutt 2.4s ease-in-out forwards}
+@keyframes cut{0%{opacity:0}15%{opacity:1}72%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes cutt{0%,15%{opacity:0;transform:translateY(8px)}35%,68%{opacity:1;transform:none}100%{opacity:0}}
+.banner.fadein{animation:bfade 1.4s ease-out}
+/* 推理で分かった瞬間：判子と一文を大きく */
+#stamp{position:fixed;inset:0;z-index:65;background:rgba(5,10,16,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;animation:bfade .25s}
+#stamp .hn{width:150px;height:150px;border:7px double #d23b2f;border-radius:50%;color:#e0463a;display:grid;place-items:center;font-size:42px;font-weight:900;letter-spacing:.08em;transform:rotate(-12deg);animation:slam .5s cubic-bezier(.2,1.5,.4,1) both;text-shadow:0 0 1px #d23b2f}
+@keyframes slam{0%{transform:rotate(-12deg) scale(2.6);opacity:0}55%{opacity:1}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+#stamp .sm{background:linear-gradient(#faf6ea,#f4eddb);color:#33291a;border-radius:12px;padding:14px 18px;font-size:20px;font-weight:800;line-height:1.6;max-width:420px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:pop .5s .4s both}
+#stamp .tp{color:#aebfc9;font-size:13px;animation:pop .5s 1.1s both}
+/* 分かったことの一覧：紙のカードに判子 */
+.dsum{display:flex;gap:12px;align-items:center;background:linear-gradient(#faf6ea,#f4eddb);color:#33291a!important;border-radius:10px;padding:9px 12px;margin:8px 0;font-weight:700;font-size:15px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.dsum i{flex:none;width:38px;height:38px;border:2.5px solid #d23b2f;border-radius:50%;color:#d23b2f;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;transform:rotate(-12deg)}
+/* 夜明け（エピローグ）は明るく */
+html[data-dawn] #hero::after{background:linear-gradient(rgba(10,24,40,.25),rgba(10,24,40,.45))!important}
 </style>
 
 <div id="hero"></div><div id="sky"></div><canvas id="fx"></canvas><div id="stormB"><div class="rain" id="sbRain"></div><div class="waves" id="sbWaves"></div><div class="tr l" id="sbTl"></div><div class="tr r" id="sbTr"></div><div class="bolt" id="sbBolt"></div></div><button id="artsw" type="button"></button>
@@ -390,8 +419,8 @@ function nl(s){ return esc(s).split('\n').map(function(l){ return '<p>'+l+'</p>'
 function fmt(m){ var h=Math.floor(m/60)%24, mm=m%60, ap=h>=12?'午後':'午前', h12=h%12; return ap+h12+'時'+(mm?mm+'分':''); }
 function save(){ try{ localStorage.setItem('chuzai:'+CASE.id, JSON.stringify(S)); localStorage.setItem('chuzai:last', CASE.id); }catch(e){} }
 function load(id){ try{ var r=localStorage.getItem('chuzai:'+id); return r?JSON.parse(r):null; }catch(e){ return null; } }
-var SETT={fs:'m',fx:'on'};
-function settLoad(){ try{ var j=JSON.parse(localStorage.getItem('chuzai:set')||'{}')||{}; if(j.fs) SETT.fs=j.fs; if(j.fx) SETT.fx=j.fx; }catch(e){} }
+var SETT={fs:'m',fx:'on',snd:'on'};
+function settLoad(){ try{ var j=JSON.parse(localStorage.getItem('chuzai:set')||'{}')||{}; if(j.fs) SETT.fs=j.fs; if(j.fx) SETT.fx=j.fx; if(j.snd) SETT.snd=j.snd; }catch(e){} }
 function settSave(){ try{ localStorage.setItem('chuzai:set', JSON.stringify(SETT)); }catch(e){} }
 function applySett(){
   var d=document.documentElement; d.setAttribute('data-fs',SETT.fs); d.setAttribute('data-fx',SETT.fx);
@@ -649,7 +678,7 @@ function loadPrologue(file, cb){
       c.id=k; cast[k]=c;
     });
     var pages=[]; pr.scenes.forEach(function(sc,si){ var k=0; sc.pages.forEach(function(pg,pi){
-      if(!pg.title&&!pg.cards&&!pg.list&&typeof pg[1]==='string'){ splitJa(pg[1], pg[0]==='n'?60:40).forEach(function(c){ pages.push({sc:sc,si:si,first:k++===0,pg:[pg[0],c]}); }); }
+      if(!pg.title&&!pg.cards&&!pg.list&&typeof pg[1]==='string'){ splitJa(endP(pg[1]), cvMax()).forEach(function(c,ci){ pages.push({sc:sc,si:si,first:k++===0,pg:[pg[0],c],se:ci===0?pg[2]:null}); }); }
       else pages.push({sc:sc,si:si,first:k++===0,pg:pg}); }); });
     PRO_CACHE[file]={PRO:pr,CAST:cast,PAGES:pages}; PRO=pr; PRO_CAST=cast; PRO_PAGES=pages;
     cb();
@@ -665,7 +694,10 @@ function viewPrologue(){
   var P=PRO_PAGES[PRO_I], pg=P.pg, h='';
   proFx(P.sc.tone);
   h+='<div class="rbar"><span></span><span>'+esc(P.sc.name)+'　<span class="nw">'+(PRO_I+1)+'/'+PRO_PAGES.length+'</span></span><span><button data-a="proSkip">スキップ »</button></span></div>';
-  if(!pg.title){ var fk='s'+P.si+P.sc.bg, fd=(window.__bgk!==fk); window.__bgk=fk; h+='<div class="banner'+(fd?' fadein':'')+'" style="margin-top:0">'+proBg(P.sc.bg)+'</div>'; }
+  if(!pg.title){ var fk='s'+P.si+P.sc.bg, fd=(window.__bgk!==fk); window.__bgk=fk; h+='<div class="banner'+(fd?' fadein':'')+'" style="margin-top:0">'+proBg(P.sc.bg)+'</div>';
+    /* 場所が変わったら、暗転して場所の名前を出す（タイトルの直後と、もどるときは出さない） */
+    var pv=PRO_I>0?PRO_PAGES[PRO_I-1]:null;
+    if(fd && UI.proDir!==-1 && P.sc.name && (!pv || (pv.si!==P.si && !pv.pg.title))) window.__cut=P.sc.name; }
   if(pg.title){
     h+='<div class="titlecard"><div class="no">'+esc(pg.title.no)+'</div><div class="tt">'+esc(pg.title.name)+'</div></div>';
   } else if(pg.cards){
@@ -678,7 +710,12 @@ function viewPrologue(){
     h+='<div class="rbox"><div class="rrole">'+esc(pg.list.title)+'</div><div class="two"><div><b class="stamp">ある</b>'+pg.list.have.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'</div><div><b style="color:#b5452f">ない</b>'+pg.list.none.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'</div></div></div>';
   } else {
     var nar=(pg[0]==='n'), c=nar?null:(PRO_CAST[pg[0]]||{name:pg[0],sil:null,id:pg[0]});
-    h+='<div id="pwin"><div class="advav">'+((c&&c.sil)?'<div class="av">'+personArt(c,'avatar')+'</div>':'')+(c?'<span class="who">'+esc(c.name)+'</span>':'')+'<div class="bt"><button data-a="proBack" type="button"'+(PRO_I===0?' disabled':'')+'>‹ もどる</button><button data-a="proLog" type="button">ログ</button></div></div>'+
+    /* 大きく出す人：話している人。駐在の台詞では、同じ場面で直前に話した相手 */
+    var big=null;
+    if(c && c.id!=='you') big=c;
+    else if(c){ for(var j=PRO_I-1;j>=0 && PRO_PAGES[j].si===P.si;j--){ var q=PRO_PAGES[j].pg; if(!q.title&&!q.cards&&!q.list&&q[0]!=='n'&&q[0]!=='you'){ big=PRO_CAST[q[0]]||null; break; } } }
+    var bfresh=big && window.__pbig!==big.id; window.__pbig=big?big.id:null;
+    h+='<div id="pwin">'+(big&&big.sil?bigHtml(big, bfresh):'')+'<div class="advav">'+(c?'<span class="who">'+esc(c.name)+'</span>':'')+'<div class="bt"><button data-a="proBack" type="button"'+(PRO_I===0?' disabled':'')+'>‹ もどる</button><button data-a="proLog" type="button">ログ</button></div></div>'+
       '<div class="advwin'+(nar?' nar':'')+'" data-a="proNext"><div class="tx">'+esc(pg[1])+'</div></div></div>';
   }
   if(!pg.cards && !pg.title && !pg.list) return h;
@@ -707,15 +744,20 @@ function band(){
 function heroUrl(){ var t=(ART!=='a')&&ART_SET&&ART_SET.title_bg; return t&&t.charAt(0)!=='<' ? t : 'art/title/island.webp'; }
 function render(){
   document.documentElement.setAttribute('data-screen', UI.screen);
-  if(UI.screen==='home'||UI.screen==='play'||UI.screen==='intro'||UI.screen==='end'||UI.screen==='cont'||UI.screen==='settings'){ var hu=(UI.screen==='end') ? 'art/title/island_calm.webp' : heroUrl(); if($('hero').getAttribute('data-u')!==hu){ $('hero').setAttribute('data-u',hu); $('hero').style.backgroundImage='url("'+hu+'")'; } }
-  band();
-  if(UI.screen==='play'){ setFx(S.timeUp?0:Math.max(0,(CASE.deadlineMin-S.t)/(CASE.deadlineMin-CASE.startMin)), S.timeUp); }
+  var ca=(UI.screen==='play'&&UI.tab==='deduce'&&CASE&&S)?curAct():null, dawn=!!(ca&&ca.dawn);
+  if(dawn) document.documentElement.setAttribute('data-dawn','1'); else document.documentElement.removeAttribute('data-dawn');
+  if(UI.screen==='home'||UI.screen==='play'||UI.screen==='intro'||UI.screen==='end'||UI.screen==='cont'||UI.screen==='settings'){ var hu=(UI.screen==='end'||dawn) ? 'art/title/island_calm.webp' : heroUrl(); if($('hero').getAttribute('data-u')!==hu){ $('hero').setAttribute('data-u',hu); $('hero').style.backgroundImage='url("'+hu+'")'; } }
+  band(); sndSync();
+  if(dawn){ setFx(0,true); }
+  else if(UI.screen==='play'){ setFx(S.timeUp?0:Math.max(0,(CASE.deadlineMin-S.t)/(CASE.deadlineMin-CASE.startMin)), S.timeUp); }
   else if(UI.screen==='end'){ setFx(0,true); }
   else if(UI.screen==='prologue'){ /* 空の色は viewPrologue が決める */ }
   else { setFx(1,false); }
   var m=$('main'), nav=$('nav');
   if(UI.screen==='home'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewHome(); return; }
-  if(UI.screen==='prologue'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewPrologue(); return; }
+  if(UI.screen==='prologue'){ nav.hidden=true; m.className='wrap nonav'; window.__cut=null; m.innerHTML=viewPrologue(); var cp=PRO_PAGES[PRO_I]; if(cp&&cp.se&&UI.proDir===1) playSE(cp.se); UI.proDir=0;
+    if(window.__cut){ var old=$('scenecut'); if(old) old.remove(); var sc=document.createElement('div'); sc.id='scenecut'; sc.innerHTML='<span>'+esc(window.__cut)+'</span>'; document.body.appendChild(sc); playSE('scene'); setTimeout(function(){ sc.remove(); },2400); }
+    return; }
   if(UI.screen==='cont'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewCont(); return; }
   if(UI.screen==='settings'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewSettings(); return; }
   if(UI.screen==='intro'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewIntro(); return; }
@@ -769,6 +811,7 @@ function viewSettings(){
   return '<a class="back" data-a="home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>タイトルへ</a><h1 style="font-size:22px">設定</h1>'+
     '<div class="card sett"><div class="t">文字の大きさ</div>'+seg('fs',[['s','小'],['m','標準'],['l','大']])+'</div>'+
     '<div class="card sett"><div class="t">嵐の演出（雨・稲光・波）</div>'+seg('fx',[['on','オン'],['weak','弱め'],['off','オフ']])+'</div>'+
+    '<div class="card sett"><div class="t">音（効果音・BGM）</div>'+seg('snd',[['on','オン'],['off','オフ']])+'<p class="muted" style="margin:8px 0 0;font-size:13px">音楽：魔王魂　効果音：効果音ラボ</p></div>'+
     '<div class="card sett"><div class="t">保存データの消去</div><p class="muted" style="margin:6px 0 10px">進み具合・クリアの印・設定がすべて消えます。</p><button class="btn warm" data-a="wipe1">消去する</button></div>';
 }
 function viewIntro(){
@@ -832,36 +875,54 @@ function spkr(n){
   var pp=(CASE.people||[]).filter(function(x){ return x.id===map[n]; })[0];
   return pp ? Object.assign({},pp,{name:n}) : {name:n,sil:KIDS.sil};
 }
+/* 文末に句点がなければ足す（句読点をそろえる） */
+function endP(s){ s=String(s); return /[。！？!?…」』）)ー〜～.]$/.test(s) ? s : s+'。'; }
+/* 会話欄に収まる字数（幅・高さ・文字の大きさから） */
+function cvMax(){
+  var z=SETT.fs==='l'?1.12:SETT.fs==='s'?.92:1, fs=21;   /* 文字の大きさの設定は .wrap の zoom で効くため、幅を zoom で割る */
+  var w=Math.min(window.innerWidth/z,640)-20-40, cpl=Math.max(10,Math.floor(w/fs));
+  var cwh=Math.min(190,Math.max(112,window.innerHeight*.25)), lines=Math.max(2,Math.floor((cwh-36)/(fs*1.8)));
+  return Math.max(24,Math.floor(cpl*lines*.75));
+}
+/* 大きく出す人：駐在は出さない。駐在の台詞では話し相手を出す */
+function bigOf(who, partner){
+  if(who && who!==YOUP && who.name!=='駐在') return who;
+  return (partner && partner!==YOUP && partner.name!=='駐在') ? partner : null;
+}
 function cvLines(p, text){
-  var L=[], li=[];
+  var L=[], li=[], max=cvMax();
   function flush(){ if(li.length){ L.push({k:'li',t:li.map(esc).join('<br>')}); li=[]; } }
   String(text).split('\n').forEach(function(l){
     l=l.trim(); if(!l) return;
     if(l.charAt(0)==='・'){ li.push(l); return; }
     flush();
     var im=l.match(/^\[\[img:(.+)\]\]$/); if(im){ L.push({k:'img',t:'<img src="'+esc(im[1])+'" alt="">'}); return; }
+    if(/^【ノートに/.test(l)){ L.push({k:'clue',t:esc(l)}); return; }
     var who=p, m=l.match(/^(駐在|ほたる|子どもたち|ひなた|洲崎|磯村|汐田|トメ)「/);
     if(m){ who=spkr(m[1]); l=l.slice(m[0].length-1); }
     if(l.charAt(0)==='「'){
-      l=l.replace(/^「/,'').replace(/」$/,'');
-      splitJa(l,56).forEach(function(c){ L.push({k:'say',n:esc((who&&who.name)||''),av:personArt(who||YOUP,'avatar'),t:esc(c)}); });
-    } else splitJa(l,70).forEach(function(c){ L.push({k:'nar',t:esc(c)}); });
+      l=endP(l.replace(/^「/,'').replace(/」$/,''));
+      var b=bigOf(who||YOUP, p);
+      splitJa(l,max).forEach(function(c){ L.push({k:'say',n:esc((who&&who.name)||''),big:b,t:esc(c)}); });
+    } else { var bn=bigOf(null,p); splitJa(endP(l),max).forEach(function(c){ L.push({k:'nar',big:bn,t:esc(c)}); }); }
   });
   flush();
   return L;
 }
 function cvStack(L){
   return L.map(function(x){
-    if(x.k==='say') return '<div class="cv"><div class="av">'+x.av+'</div><div class="bb"><div class="nm">'+x.n+'</div>'+x.t+'</div></div>';
+    if(x.k==='say') return '<div class="cv"><div class="av">'+(x.big?personArt(x.big,'avatar'):'')+'</div><div class="bb"><div class="nm">'+x.n+'</div>'+x.t+'</div></div>';
     return '<div class="cv nar"><div class="bb'+(x.k==='li'?' li':'')+'">'+x.t+'</div></div>';
   }).join('');
 }
 function advInner(L, i){
-  var x=L[i], last=(i===L.length-1);
-  return '<div class="lgbox"></div><div class="advav">'+(x.k==='say'?'<div class="av">'+x.av+'</div><span class="who">'+x.n+'</span>':'')+'<div class="bt"><button class="bkb" type="button"'+(i===0?' disabled':'')+'>‹ もどる</button><button class="lgb" type="button">ログ</button></div></div>'+
-    '<div class="advwin'+(x.k==='say'?'':' nar')+'"><div class="tx">'+x.t+'</div>'+
+  var x=L[i], prev=i>0?L[i-1]:null;
+  return '<div class="lgbox"></div>'+bigHtml(x.big, !prev||nmOf(prev.big)!==nmOf(x.big))+'<div class="advav">'+(x.k==='say'?'<span class="who">'+x.n+'</span>':'')+'<div class="bt"><button class="bkb" type="button"'+(i===0?' disabled':'')+'>‹ もどる</button><button class="lgb" type="button">ログ</button></div></div>'+
+    '<div class="advwin'+(x.k==='say'?'':x.k==='clue'?' nar clue':' nar')+'"><div class="tx">'+x.t+'</div>'+
     '</div>';
 }
+function nmOf(p){ return p ? (p.id||p.name) : ''; }
+function bigHtml(p, fresh){ return p ? '<div class="bigsp"><div class="fig'+(fresh?' in':'')+'">'+personArt(p,'avatar')+'</div></div>' : ''; }
 function convo(p, text, key, quiet){
   var L=cvLines(p,text);
   if(!key) return cvStack(L);
@@ -876,13 +937,14 @@ function cvAdvance(){
   var k=w.getAttribute('data-k'), L=CVL[k], i=(+w.getAttribute('data-i'))+1;
   if(!L){ w.classList.add('done'); return true; }
   if(i<L.length){
-    w.setAttribute('data-i',i); w.innerHTML=advInner(L,i);
+    w.setAttribute('data-i',i); w.innerHTML=advInner(L,i); if(L[i].k==='clue') playSE('clue');
     
   } else {
     UI.snap=null;
     if(w._home&&w._home.parentNode){ w._home.parentNode.replaceChild(w,w._home); (w._gated||[]).forEach(function(n){ n.classList.remove('gated'); }); }
     w.classList.add('done'); w.classList.remove('adv'); w.innerHTML=''; w.classList.add('cvq');
     S.read=S.read||{}; S.read[k]=1; save();
+    if(/^a:.+:[es]$/.test(k) && UI.screen==='play' && UI.tab==='deduce'){ actions.pnext(); render(); return true; }
     try{ w.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
   }
   return true;
@@ -1013,7 +1075,7 @@ function pPick(a){
 function viewDeduce(){
   var acts=CASE.acts||[], i=S.ps||0, h='<h1 style="font-size:22px">推理</h1>';
   var sums=acts.slice(0,i).filter(function(a){ return a.sum; });
-  if(sums.length) h+='<div style="margin:6px 0 10px">'+sums.map(function(a){ return '<div class="dsum">○ '+esc(a.sum)+'</div>'; }).join('')+'</div>';
+  if(sums.length) h+='<div style="margin:6px 0 10px">'+sums.map(function(a){ return '<div class="dsum"><i>判明</i><span>'+esc(a.sum)+'</span></div>'; }).join('')+'</div>';
   if(i>=acts.length) return h+'<p class="lock">推理は、ここまでです。</p>';
   var a=acts[i];
   var miss=(a.needs||[]).filter(function(n){ return S.clues.indexOf(n)<0; });
@@ -1023,13 +1085,14 @@ function viewDeduce(){
   }
   var k='a:'+a.id;
   if(a.t==='say'){
-    return h+convo(null,a.lines,k+':s',true)+'<button class="btn" data-a="pnext">'+(i===acts.length-1?'おわり':'つぎへ')+'</button>';
+    /* 会話を読み終えると自動で次へ進む（cvAdvance）。ボタンは、読み終えたのに止まっている場合だけ出す */
+    return h+convo(null,a.lines,k+':s',true)+(S.read&&S.read[k+':s']?'<button class="btn" data-a="pnext">'+(i===acts.length-1?'おわり':'つぎへ')+'</button>':'');
   }
   if(a.lead) h+=convo(null,a.lead,k+':l',true);
   if(!(S.pa&&S.pa[a.id])){
     return h+(a.t==='evidence'?pEvidence(a):a.t==='blank'?pBlank(a):pPick(a));
   }
-  return h+convo(null,a.expl,k+':e',true)+'<button class="btn" data-a="pnext">つぎへ</button>';
+  return h+convo(null,a.expl,k+':e',true)+(S.read&&S.read[k+':e']?'<button class="btn" data-a="pnext">つぎへ</button>':'');
 }
 
 function viewEnd(){
@@ -1058,8 +1121,8 @@ var actions = {
       if(g[0]==='n') h+='<p class="nr">'+esc(g[1])+'</p>'; else { var c=PRO_CAST[g[0]]||{name:g[0]}; h+='<p><b>'+esc(c.name)+'</b>'+esc(g[1])+'</p>'; } });
     d.innerHTML=h; d.addEventListener('click',function(){ d.remove(); }); document.body.appendChild(d); d.scrollTop=d.scrollHeight; return 'noop';
   },
-  proNext: function(){ if(PRO_I>=PRO_PAGES.length-1){ endPro(); return 'async'; } PRO_I++; window.scrollTo(0,0); },
-  proBack: function(){ if(PRO_I>0) PRO_I--; window.scrollTo(0,0); },
+  proNext: function(){ if($('scenecut')) return 'noop'; if(PRO_I>=PRO_PAGES.length-1){ endPro(); return 'async'; } PRO_I++; UI.proDir=1; window.scrollTo(0,0); },
+  proBack: function(){ if(PRO_I>0) PRO_I--; UI.proDir=-1; window.scrollTo(0,0); },
   proSkip: function(){ endPro(); return 'async'; },
   home: function(){ document.documentElement.removeAttribute('data-pro'); UI.screen='home'; window.scrollTo(0,0); },
   goCont: function(){ UI.screen='cont'; window.scrollTo(0,0); },
@@ -1077,7 +1140,7 @@ var actions = {
     go(); return 'async';
   },
   goOk: function(){ $('overlay').innerHTML=''; if(window.__go){ var g=window.__go; window.__go=null; g(); } return 'async'; },
-  sett: function(v, el){ SETT[el.getAttribute('data-k')]=v; settSave(); applySett(); },
+  sett: function(v, el){ SETT[el.getAttribute('data-k')]=v; settSave(); applySett(); if(el.getAttribute('data-k')==='snd'){ if(v==='on') sndUnlock(); sndSync(); } },
   wipe1: function(){
     $('overlay').innerHTML='<div class="over"><div class="box"><h1 style="font-size:20px">本当に消す？</h1><p>進み具合・クリアの印・設定がすべて消えます。元には戻せません。</p>'+
       '<button class="btn warm" data-a="wipe2">消す</button><div style="height:10px"></div><button class="btn ghost" data-a="closeover">やめる</button></div></div>';
@@ -1085,7 +1148,7 @@ var actions = {
   },
   wipe2: function(){
     try{ Object.keys(localStorage).filter(function(k){ return k.indexOf('chuzai:')===0; }).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-    SETT={fs:'m',fx:'on'}; applySett(); S=null; $('overlay').innerHTML=''; UI.screen='home'; toast('保存データを消しました');
+    SETT={fs:'m',fx:'on',snd:'on'}; applySett(); S=null; $('overlay').innerHTML=''; UI.screen='home'; toast('保存データを消しました');
   },
   start: function(v){ loadCase(v, function(){
       var sv=load(v);
@@ -1156,8 +1219,8 @@ var actions = {
   },
   pev: function(v){
     var a=curAct(); if(!a||a.t!=='evidence') return;
-    if((a.ok||[]).indexOf(v)>=0){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; save(); return; }
-    UI.wr={ k:'w:'+Date.now()+Math.random(), id:a.id, text:(a.wrong&&a.wrong[v])||(a.wrong&&a.wrong._)||'ほたる「それが、どう関係あるんですか？」' };
+    if((a.ok||[]).indexOf(v)>=0){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; save(); playSE('ok'); return; }
+    playSE('ng'); UI.wr={ k:'w:'+Date.now()+Math.random(), id:a.id, text:(a.wrong&&a.wrong[v])||(a.wrong&&a.wrong._)||'ほたる「それが、どう関係あるんですか？」' };
   },
   pbl: function(v, el){
     var a=curAct(); if(!a||a.t!=='blank') return;
@@ -1167,15 +1230,16 @@ var actions = {
   pbs: function(){
     var a=curAct(); if(!a||a.t!=='blank'||!UI.bl) return;
     var key=UI.bl.s[0]+'|'+UI.bl.s[1];
-    if(key===a.ok){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; UI.bl=null; save(); return; }
-    UI.wr={ k:'w:'+Date.now()+Math.random(), id:a.id, text:(a.combos&&a.combos[key])||a.wrong };
+    if(key===a.ok){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; UI.bl=null; save(); playSE('ok'); return; }
+    playSE('ng'); UI.wr={ k:'w:'+Date.now()+Math.random(), id:a.id, text:(a.combos&&a.combos[key])||a.wrong };
   },
   ppick: function(v){
     var a=curAct(); if(!a||a.t!=='pick') return;
-    if(v===a.ok){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; save(); return; }
-    UI.wr={ k:'w:'+Date.now()+Math.random(), id:a.id, text:(a.replies&&a.replies[v])||a.wrong };
+    if(v===a.ok){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; save(); playSE('ok'); return; }
+    playSE('ng'); UI.wr={ k:'w:'+Date.now()+Math.random(), id:a.id, text:(a.replies&&a.replies[v])||a.wrong };
   },
   pnext: function(){
+    var done=(CASE.acts||[])[S.ps||0]; if(done && done.sum) showStamp(done.sum);
     S.ps=(S.ps||0)+1; UI.wr=null; UI.bl=null; save(); window.scrollTo(0,0);
     if(S.ps>=(CASE.acts||[]).length){ finish(); UI.screen='end'; }
   },
@@ -1218,16 +1282,103 @@ var actions = {
   restart2: function(){ $('overlay').innerHTML=''; S=fresh(); save(); UI.sel=[]; UI.place=null; UI.person=null; UI.lastBad={}; UI.msg={}; UI.screen='play'; UI.tab='look'; }
 };
 
-/* 1文字ずつ表示 */
-var TW=null;
-function twDone(){ if(!TW) return false; clearInterval(TW.id); TW.el.textContent=TW.full; TW=null; return true; }
+/* ---------- 音（効果音・BGM・嵐の音）。音量を変えられるよう Web Audio で鳴らす。
+   iPhone は最初のタップまで鳴らせないため、タップのたびに sndUnlock を呼ぶ ---------- */
+var SND={ctx:null,master:null,buf:{},tr:{}};
+var SE_LIST=['clue','stamp','ok','ng','scene','door'];
+var TRACKS={night:['bgm_night',.32],deduce:['bgm_deduce',.30],dawn:['bgm_dawn',.34],storm:['thunder',.22]};
+function sndUnlock(){
+  if(SETT.snd==='off') return;
+  if(SND.ctx){ if(SND.ctx.state==='suspended') SND.ctx.resume(); return; }
+  try{ SND.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  SND.master=SND.ctx.createGain(); SND.master.connect(SND.ctx.destination);
+  SE_LIST.forEach(function(n){
+    fetch('sound/'+n+'.mp3').then(function(r){ return r.arrayBuffer(); })
+      .then(function(b){ SND.ctx.decodeAudioData(b,function(d){ SND.buf[n]=d; },function(){}); }).catch(function(){});
+  });
+  sndSync();
+}
+function playSE(n){
+  if(SETT.snd==='off'||!SND.ctx||!SND.buf[n]) return;
+  var s=SND.ctx.createBufferSource(), g=SND.ctx.createGain(); g.gain.value=.8;
+  s.buffer=SND.buf[n]; s.connect(g); g.connect(SND.master); s.start(0);
+}
+function track(k){
+  if(SND.tr[k]) return SND.tr[k];
+  var a=new Audio('sound/'+TRACKS[k][0]+'.mp3'); a.loop=true; a.preload='auto';
+  var g=SND.ctx.createGain(); g.gain.value=0;
+  try{ SND.ctx.createMediaElementSource(a).connect(g); g.connect(SND.master); }catch(e){}
+  return (SND.tr[k]={a:a,g:g,on:false});
+}
+/* いまの画面に合う BGM と嵐の音を決める */
+function sndWant(){
+  var s=UI.screen, w={bgm:null,storm:false};
+  if(s==='prologue'){ var P=PRO_PAGES[PRO_I], t=P&&P.sc.tone; if(t==='storm'||t==='black'){ w.bgm='night'; w.storm=t==='storm'; } else w.bgm='dawn'; }
+  else if(s==='play'){ var ca=UI.tab==='deduce'&&CASE&&S?curAct():null;
+    if(ca&&ca.dawn) w.bgm='dawn'; else { w.bgm=UI.tab==='deduce'?'deduce':'night'; w.storm=true; } }
+  else if(s==='end') w.bgm='dawn';
+  return w;
+}
+function sndSync(){
+  if(!SND.ctx) return;
+  var w=SETT.snd==='off'?{bgm:null,storm:false}:sndWant(), now=SND.ctx.currentTime;
+  Object.keys(TRACKS).forEach(function(k){
+    var want=(k==='storm')?w.storm:(w.bgm===k);
+    if(!want && !SND.tr[k]) return;
+    var t=track(k); if(want===t.on) return; t.on=want;
+    t.g.gain.cancelScheduledValues(now); t.g.gain.setValueAtTime(t.g.gain.value,now);
+    if(want){ try{ var pp=t.a.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){} t.g.gain.linearRampToValueAtTime(TRACKS[k][1],now+1.5); }
+    else { t.g.gain.linearRampToValueAtTime(0,now+1.2); setTimeout(function(){ if(!t.on) t.a.pause(); },1400); }
+  });
+}
+document.addEventListener('click',sndUnlock,true);
+document.addEventListener('visibilitychange',function(){ if(!SND.ctx) return; if(document.hidden) SND.ctx.suspend(); else SND.ctx.resume(); });
+/* 推理で分かった瞬間の判子。タップか3秒で閉じる */
+function showStamp(sum){
+  playSE('stamp');
+  var old=$('stamp'); if(old) old.remove();
+  var d=document.createElement('div'); d.id='stamp';
+  d.innerHTML='<div class="hn">判明</div><div class="sm">'+esc(sum)+'</div><div class="tp">タップで続ける</div>';
+  var t=setTimeout(function(){ d.remove(); },3200);
+  d.addEventListener('click',function(e){ e.stopPropagation(); clearTimeout(t); d.remove(); });
+  document.body.appendChild(d);
+}
+/* 押しても画面の位置を変えない操作 */
+var KEEP={pbl:1,pbs:1,pev:1,ppick:1,sel:1,memo:1,showon:1,showoff:1,sett:1};
+/* 文節で区切る（ひらがなの後に漢字・カタカナが来る所と、句読点の後で切る）。iPhone の Safari は文節で折り返さないため */
+var SEG=null; try{ SEG=new Intl.Segmenter('ja',{granularity:'word'}); }catch(e){}
+function chKind(c){ return /[ぁ-ゖー]/.test(c)?'h':/[、。！？…」』）!?,.]/.test(c)?'p':/[「『（]/.test(c)?'o':'x'; }
+function phrases(t){
+  var segs=SEG?Array.from(SEG.segment(t)).map(function(s){ return s.segment; }):t.split('');
+  var out=[], cur='';
+  segs.forEach(function(s){
+    if(!cur){ cur=s; return; }
+    var a=chKind(cur.slice(-1)), b=chKind(s.charAt(0)), brk=false;
+    if(b!=='p'){ brk=(a==='p') || (a==='h' && b!=='h') || (cur.length>=12); }
+    if(brk){ out.push(cur); cur=s; } else cur+=s;
+  });
+  if(cur) out.push(cur); return out;
+}
+/* 1文字ずつ表示（ゆっくり。読点・句点で少し間をおく）。タップで全文 */
+var TW=null, TW_MS=70;
+function twPaint(el, ph, n){
+  var h='', pos=0;
+  ph.forEach(function(p){ var v=Math.max(0,Math.min(p.length,n-pos)); h+='<span class="ph">'+esc(p.slice(0,v))+(v<p.length?'<span style="visibility:hidden">'+esc(p.slice(v))+'</span>':'')+'</span>'; pos+=p.length; });
+  el.innerHTML=h;
+}
+function twDone(){ if(!TW) return false; clearTimeout(TW.id); twPaint(TW.el,TW.ph,1e9); TW=null; return true; }
 function twStart(el){
   if(el.getAttribute('data-tw')) return; el.setAttribute('data-tw','1');
   if(el.children.length) return;
-  var full=el.textContent; if(!full) return; var n=0;
-  function paint(){ el.textContent=''; el.appendChild(document.createTextNode(full.slice(0,n))); var h=document.createElement('span'); h.style.visibility='hidden'; h.textContent=full.slice(n); el.appendChild(h); }
-  twDone(); paint();
-  TW={el:el,full:full,id:setInterval(function(){ n++; if(n>=full.length){ twDone(); } else paint(); },32)};
+  var full=el.textContent; if(!full) return; var n=0, ph=phrases(full);
+  twDone(); twPaint(el,ph,0);
+  TW={el:el,full:full,ph:ph,id:0};
+  (function tick(){
+    n++; if(n>=full.length){ twDone(); return; }
+    twPaint(el,ph,n);
+    var c=full.charAt(n-1), w=/[。！？!?]/.test(c)?TW_MS*6:/[、,]/.test(c)?TW_MS*3:c==='…'?TW_MS*2:TW_MS;
+    TW.id=setTimeout(tick,w);
+  })();
 }
 var IDLE={look:'気になる場所を、調べてみよう。',people:'話を聞きたい人を、選んでみよう。',notes:'集めた手がかりを、見返してみよう。',deduce:'手がかりを手に、推理を進めよう。'};
 function cwSync(){
@@ -1265,8 +1416,9 @@ document.addEventListener('click', function(e){
   if(a==='item'||a==='talk'||a==='retalk'||a==='show'){ try{ UI.snap=JSON.stringify(S); }catch(err){ UI.snap=null; } }
   if(a!=='hotaru') UI.cw=null;
   e.preventDefault();
+  var y0=window.scrollY;
   var r=fn(el.getAttribute('data-v'), el);
-  if(r!=='async' && r!=='noop') render();
+  if(r!=='async' && r!=='noop'){ render(); if(KEEP[a]){ cwSync(); window.scrollTo(0,y0); } }   /* 会話欄の置き場（下の余白）を先に作ってから位置を戻す */
 });
 
 fetch('cases/index.json').then(function(r){ return r.json(); }).then(function(j){ INDEX=j; render(); })
