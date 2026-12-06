@@ -337,7 +337,9 @@ body:has(#cwin) .toast{bottom:calc(var(--cwh) + 170px + env(safe-area-inset-bott
 .blk .bl{display:inline-block;min-width:3.2em;text-align:center;border-bottom:3px solid #d9a441;padding:0 6px;color:#ffe9b0}
 .react2{margin:10px 0}
 /* タイトルコール */
-.titlecard{text-align:center;color:#fff;padding:30vh 0 8vh;animation:pop .8s}
+.titlecard{text-align:center;color:#fff;padding:30vh 0 8vh;animation:tcin 3s ease-in both}
+@keyframes tcin{0%{opacity:0}100%{opacity:1}}
+#tcgo{animation:tcin .8s 3s ease-out both}
 .titlecard .no{font-size:20px;letter-spacing:.5em;opacity:.85;margin-bottom:16px}
 .titlecard .tt{font-size:38px;font-weight:800;letter-spacing:.2em;line-height:1.4}
 html[data-pro=black] #sky{background:#000!important}
@@ -700,8 +702,8 @@ function proFx(tone){
 function viewPrologue(){
   var P=PRO_PAGES[PRO_I], pg=P.pg, h='';
   proFx(P.sc.tone);
-  h+='<div class="rbar"><span></span><span>'+esc(P.sc.name)+'　<span class="nw">'+(PRO_I+1)+'/'+PRO_PAGES.length+'</span></span><span><button data-a="proSkip">スキップ »</button></span></div>';
-  if(!pg.title){ var fk='s'+P.si+P.sc.bg, fd=(window.__bgk!==fk); window.__bgk=fk; h+='<div class="banner'+(fd?' fadein':'')+'" style="margin-top:0">'+proBg(P.sc.bg)+'</div>';
+  h+='<div class="rbar"><span></span><span>'+esc(P.sc.name)+'</span><span><button data-a="proSkip">スキップ »</button></span></div>';
+  if(!pg.title){ var fk='s'+P.si+P.sc.bg, fd=(window.__bgk!==fk); window.__bgk=fk; h+='<div class="banner'+(fd?' fadein':'')+'" data-k="'+fk+'" style="margin-top:0">'+proBg(P.sc.bg)+'</div>';
     /* 場所が変わったら、暗転して場所の名前を出す（タイトルの直後と、もどるときは出さない） */
     var pv=PRO_I>0?PRO_PAGES[PRO_I-1]:null;
     if(fd && UI.proDir!==-1 && P.sc.name && (!pv || (pv.si!==P.si && !pv.pg.title))) window.__cut=P.sc.name; }
@@ -722,7 +724,7 @@ function viewPrologue(){
       '<div class="advwin'+(nar?' nar':'')+'" data-a="proNext"><div class="tx">'+esc(pg[1])+'</div></div></div>';
   }
   if(!pg.cards && !pg.title && !pg.list) return h;
-  h+='<button class="btn" data-a="proNext" style="margin-top:12px">はじめる</button>';
+  h+='<button class="btn"'+(pg.title?' id="tcgo" disabled':'')+' data-a="proNext" style="margin-top:12px">はじめる</button>';
   return h;
 }
 /* ---------- 画面 ---------- */
@@ -770,7 +772,8 @@ function render(){
   else { setFx(1,false); }
   var m=$('main'), nav=$('nav');
   if(UI.screen==='home'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewHome(); return; }
-  if(UI.screen==='prologue'){ nav.hidden=true; m.className='wrap nonav'; window.__cut=null; m.innerHTML=viewPrologue(); var cp=PRO_PAGES[PRO_I]; if(cp&&cp.se&&UI.proDir===1) playSE(cp.se); UI.proDir=0;
+  if(UI.screen==='prologue'){ nav.hidden=true; m.className='wrap nonav'; window.__cut=null; var oldB=m.querySelector('.banner[data-k]'); m.innerHTML=viewPrologue(); var newB=m.querySelector('.banner[data-k]'); if(oldB&&newB&&oldB.getAttribute('data-k')===newB.getAttribute('data-k')){ oldB.classList.remove('fadein'); newB.parentNode.replaceChild(oldB,newB); }
+    var tg=$('tcgo'); if(tg) setTimeout(function(){ tg.disabled=false; },3200); var cp=PRO_PAGES[PRO_I]; if(cp&&cp.se&&UI.proDir===1) playSE(cp.se); UI.proDir=0;
     if(window.__cut){ var old=$('scenecut'); if(old) old.remove(); var sc=document.createElement('div'); sc.id='scenecut'; sc.innerHTML='<span>'+esc(window.__cut)+'</span>'; document.body.appendChild(sc); playSE('scene'); setTimeout(function(){ sc.remove(); twKick(); },2400); }
     return; }
   if(UI.screen==='cont'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewCont(); return; }
@@ -798,7 +801,7 @@ function inProgress(){
 }
 function viewHome(){
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 2026/12/6 14:42</div></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第6版（2026/12/6 14:53）</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
