@@ -371,7 +371,7 @@ html[data-screen=play] .link{color:#cfe0e8}
 .banner.sm svg,.banner.sm img{width:100%;height:auto;display:block}
 /* 会話欄：文が長くても大きさを変えない（長い文は分けて送る） */
 .advwin{height:var(--cwh);min-height:0;overflow:hidden}
-.advwin .tx{word-break:keep-all;overflow-wrap:normal}
+.advwin .tx{word-break:normal;overflow-wrap:anywhere}   /* keep-all にすると Safari では文節の間でも折り返さず、はみ出す */
 .advwin .tx .ph{white-space:nowrap}
 /* 話している人（または話し相手）を、会話欄の上に大きく */
 .bigsp{display:flex;justify-content:center;align-items:flex-end;height:min(34vh,280px);margin-bottom:8px;pointer-events:none}
@@ -396,6 +396,10 @@ html[data-screen=play] .link{color:#cfe0e8}
 /* 分かったことの一覧：紙のカードに判子 */
 .dsum{display:flex;gap:12px;align-items:center;background:linear-gradient(#faf6ea,#f4eddb);color:#33291a!important;border-radius:10px;padding:9px 12px;margin:8px 0;font-weight:700;font-size:15px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .dsum i{flex:none;width:38px;height:38px;border:2.5px solid #d23b2f;border-radius:50%;color:#d23b2f;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;transform:rotate(-12deg)}
+/* 会話が終わったら、一度画面を消してから次を出す */
+#main{transition:opacity .45s ease-out}
+body.cvgap #main{opacity:0;transition:none;pointer-events:none}
+.home .upd{text-align:center;color:#a9c3d1;font-size:12px;letter-spacing:.06em;margin-top:2px}
 /* 夜明け（エピローグ）は明るく */
 html[data-dawn] #hero::after{background:linear-gradient(rgba(10,24,40,.25),rgba(10,24,40,.45))!important}
 </style>
@@ -710,12 +714,8 @@ function viewPrologue(){
     h+='<div class="rbox"><div class="rrole">'+esc(pg.list.title)+'</div><div class="two"><div><b class="stamp">ある</b>'+pg.list.have.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'</div><div><b style="color:#b5452f">ない</b>'+pg.list.none.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'</div></div></div>';
   } else {
     var nar=(pg[0]==='n'), c=nar?null:(PRO_CAST[pg[0]]||{name:pg[0],sil:null,id:pg[0]});
-    /* 大きく出す人：話している人。駐在の台詞では、同じ場面で直前に話した相手 */
-    var big=null;
-    if(c && c.id!=='you') big=c;
-    else if(c){ for(var j=PRO_I-1;j>=0 && PRO_PAGES[j].si===P.si;j--){ var q=PRO_PAGES[j].pg; if(!q.title&&!q.cards&&!q.list&&q[0]!=='n'&&q[0]!=='you'){ big=PRO_CAST[q[0]]||null; break; } } }
-    var bfresh=big && window.__pbig!==big.id; window.__pbig=big?big.id:null;
-    h+='<div id="pwin">'+(big&&big.sil?bigHtml(big, bfresh):'')+'<div class="advav">'+(c?'<span class="who">'+esc(c.name)+'</span>':'')+'<div class="bt"><button data-a="proBack" type="button"'+(PRO_I===0?' disabled':'')+'>‹ もどる</button><button data-a="proLog" type="button">ログ</button></div></div>'+
+    /* 読み物の部分は、名前の横に小さな絵のみ（大きな絵は操作の部分だけ） */
+    h+='<div id="pwin"><div class="advav">'+((c&&c.sil)?'<div class="av">'+personArt(c,'avatar')+'</div>':'')+(c?'<span class="who">'+esc(c.name)+'</span>':'')+'<div class="bt"><button data-a="proBack" type="button"'+(PRO_I===0?' disabled':'')+'>‹ もどる</button><button data-a="proLog" type="button">ログ</button></div></div>'+
       '<div class="advwin'+(nar?' nar':'')+'" data-a="proNext"><div class="tx">'+esc(pg[1])+'</div></div></div>';
   }
   if(!pg.cards && !pg.title && !pg.list) return h;
@@ -783,7 +783,7 @@ function inProgress(){
 }
 function viewHome(){
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 2026/12/6 14:24</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
@@ -902,22 +902,22 @@ function cvLines(p, text){
     if(m){ who=spkr(m[1]); l=l.slice(m[0].length-1); }
     if(l.charAt(0)==='「'){
       l=endP(l.replace(/^「/,'').replace(/」$/,''));
-      var b=bigOf(who||YOUP, p);
-      splitJa(l,max).forEach(function(c){ L.push({k:'say',n:esc((who&&who.name)||''),big:b,t:esc(c)}); });
-    } else { var bn=bigOf(null,p); splitJa(endP(l),max).forEach(function(c){ L.push({k:'nar',big:bn,t:esc(c)}); }); }
+      var b=bigOf(who||YOUP, null), av=personArt(who||YOUP,'avatar');
+      splitJa(l,max).forEach(function(c){ L.push({k:'say',n:esc((who&&who.name)||''),av:av,big:b,t:esc(c)}); });
+    } else splitJa(endP(l),max).forEach(function(c){ L.push({k:'nar',t:esc(c)}); });
   });
   flush();
   return L;
 }
 function cvStack(L){
   return L.map(function(x){
-    if(x.k==='say') return '<div class="cv"><div class="av">'+(x.big?personArt(x.big,'avatar'):'')+'</div><div class="bb"><div class="nm">'+x.n+'</div>'+x.t+'</div></div>';
+    if(x.k==='say') return '<div class="cv"><div class="av">'+x.av+'</div><div class="bb"><div class="nm">'+x.n+'</div>'+x.t+'</div></div>';
     return '<div class="cv nar"><div class="bb'+(x.k==='li'?' li':'')+'">'+x.t+'</div></div>';
   }).join('');
 }
 function advInner(L, i){
   var x=L[i], prev=i>0?L[i-1]:null;
-  return '<div class="lgbox"></div>'+bigHtml(x.big, !prev||nmOf(prev.big)!==nmOf(x.big))+'<div class="advav">'+(x.k==='say'?'<span class="who">'+x.n+'</span>':'')+'<div class="bt"><button class="bkb" type="button"'+(i===0?' disabled':'')+'>‹ もどる</button><button class="lgb" type="button">ログ</button></div></div>'+
+  return '<div class="lgbox"></div>'+bigHtml(x.big, !prev||nmOf(prev.big)!==nmOf(x.big))+'<div class="advav">'+(x.k==='say'?'<div class="av">'+x.av+'</div><span class="who">'+x.n+'</span>':'')+'<div class="bt"><button class="bkb" type="button"'+(i===0?' disabled':'')+'>‹ もどる</button><button class="lgb" type="button">ログ</button></div></div>'+
     '<div class="advwin'+(x.k==='say'?'':x.k==='clue'?' nar clue':' nar')+'"><div class="tx">'+x.t+'</div>'+
     '</div>';
 }
@@ -944,6 +944,7 @@ function cvAdvance(){
     if(w._home&&w._home.parentNode){ w._home.parentNode.replaceChild(w,w._home); (w._gated||[]).forEach(function(n){ n.classList.remove('gated'); }); }
     w.classList.add('done'); w.classList.remove('adv'); w.innerHTML=''; w.classList.add('cvq');
     S.read=S.read||{}; S.read[k]=1; save();
+    document.body.classList.add('cvgap'); clearTimeout(cvAdvance.t); cvAdvance.t=setTimeout(function(){ document.body.classList.remove('cvgap'); },500);
     if(/^a:.+:[es]$/.test(k) && UI.screen==='play' && UI.tab==='deduce'){ actions.pnext(); render(); return true; }
     try{ w.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
   }
@@ -1363,7 +1364,7 @@ function phrases(t){
 var TW=null, TW_MS=70;
 function twPaint(el, ph, n){
   var h='', pos=0;
-  ph.forEach(function(p){ var v=Math.max(0,Math.min(p.length,n-pos)); h+='<span class="ph">'+esc(p.slice(0,v))+(v<p.length?'<span style="visibility:hidden">'+esc(p.slice(v))+'</span>':'')+'</span>'; pos+=p.length; });
+  ph.forEach(function(p){ var v=Math.max(0,Math.min(p.length,n-pos)); h+=(pos?'<wbr>':'')+'<span class="ph">'+esc(p.slice(0,v))+(v<p.length?'<span style="visibility:hidden">'+esc(p.slice(v))+'</span>':'')+'</span>'; pos+=p.length; });
   el.innerHTML=h;
 }
 function twDone(){ if(!TW) return false; clearTimeout(TW.id); twPaint(TW.el,TW.ph,1e9); TW=null; return true; }
