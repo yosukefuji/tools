@@ -834,7 +834,7 @@ function viewHome(){
   // 開いて最初は「タップしてはじめる」で止める（iPhone はタップまで音を出せないため。このタップで BGM が始まる）
   if(!UI.gated) return '<div class="home gate" data-a="gate"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div><p class="tapgo">タップしてはじめる</p></div>';
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第10版（2026/12/7 14:27）</div></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第11版（2026/12/7 14:37）</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
@@ -1372,6 +1372,8 @@ var TRACKS={night:['bgm_night',.32],deduce:['bgm_deduce',.30],dawn:['bgm_dawn',.
 function sndUnlock(){
   if(SETT.snd==='off') return;
   if(SND.ctx){ if(SND.ctx.state==='suspended') SND.ctx.resume(); return; }
+  /* ゲームの音は「環境音」として鳴らし、ロック画面の再生中の欄に出さない（その欄をタップすると、iPhone の不具合で別のウェブアプリ（診療メモ）が開くため。開くアプリをページから選ぶ手段は無い）。消音スイッチで音が消える */
+  try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; }catch(e){}
   try{ SND.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
   SND.master=SND.ctx.createGain(); SND.master.connect(SND.ctx.destination);
   SE_LIST.forEach(function(n){
