@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .band.plain .bar,.band.plain small{display:none}
 
 .wrap{max-width:640px;margin:0 auto;
-  padding:calc(var(--bh,64px) + 12px) max(16px,env(safe-area-inset-left,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+  padding:calc(44px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
 .wrap.nonav{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 
 h1{font-size:26px;line-height:1.4;margin:0 0 6px}
@@ -364,17 +364,34 @@ html[data-screen=play] .link{color:#cfe0e8}
 /* ノート：生成りの紙 */
 .ncard{background:linear-gradient(#faf6ea,#f4eddb)!important;color:#33291a!important;border:1px solid #d9ccaa;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 22px rgba(160,125,60,.07)!important}
 .ncard .ad{border-top-color:#cbbd98!important;color:#4a3a22!important}
-.vc{min-height:calc(100vh - var(--cwh) - 170px);display:flex;flex-direction:column}
+.vc{min-height:calc(100vh - var(--cwh) - 226px);display:flex;flex-direction:column}
 .vc h1{margin-bottom:10px}
 .vl{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;padding-bottom:22px}
 .vl .card{margin-bottom:0;padding:9px 14px}
 .vl .card .av{width:48px;height:48px}
 .cvw.waiting{display:none}
+html[data-screen=play] .note.ev{display:flex;gap:12px;align-items:center;background:linear-gradient(#faf6ea,#f4eddb);color:#33291a;border:1px solid #d9ccaa;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.45);padding:10px 12px}
+html[data-screen=play] .note.ev .t{color:#33291a}
+html[data-screen=play] .note.ev .b{color:#5a4b33}
+html[data-screen=play] .note.ev:active{background:#e9dfc4}
+.note.ev .x{min-width:0;flex:1}
+.note.ev .im{flex:none;width:64px;height:48px;border-radius:3px;overflow:hidden;background:#d8cba8;border:1px solid #c4b48c}
+.note.ev .im img,.note.ev .im svg{width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
+.pin{display:flex;flex-direction:column;gap:10px;margin:4px 0 8px}
+.pin input{font:inherit;font-size:22px;font-weight:800;text-align:center;letter-spacing:.2em;padding:12px;border-radius:10px;border:2px solid #d9a441;background:linear-gradient(#faf6ea,#f4eddb);color:#33291a;outline:none}
+html[data-screen=cont] .card.tap.resume{background:linear-gradient(rgba(92,66,20,.95),rgba(58,40,10,.95));border:2px solid #d9a441;box-shadow:0 0 0 3px rgba(217,164,65,.18),0 4px 14px rgba(0,0,0,.45);padding:18px 16px;margin-bottom:22px}
+html[data-screen=cont] .card.tap.resume .mark{background:#d9a441;color:#2a1c05}
+html[data-screen=cont] .card.tap.resume .s{color:#f0dcae}
 /* ほたるに相談：右上の丸いボタン。会話中・推理では出さない */
-#hfab{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,calc(50% - 308px));z-index:16;width:58px;height:58px;padding:0;border-radius:50%;overflow:hidden;background:rgba(18,28,38,.86);border:2px solid #d9a441;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#hfab{position:absolute;height:60px;top:calc(34px + env(safe-area-inset-top,0px));right:max(10px,calc(50% - 310px));z-index:16;width:64px;padding:0;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+#hfab .o{width:46px;height:46px;border-radius:50%;overflow:hidden;background:#86ad9f;border:2px solid #ffdca0;animation:hglow 4s ease-in-out infinite}
 #hfab .av{width:100%;height:100%}
-#hfab i{position:absolute;left:0;right:0;bottom:0;background:rgba(217,164,65,.92);color:#2a1c05;font:800 10px/1.5 sans-serif;letter-spacing:.1em;font-style:normal;text-align:center}
-#hfab:active{transform:scale(.94)}
+#hfab i{position:absolute;top:44px;left:0;right:0;text-align:center;font:800 12px/1 sans-serif;letter-spacing:.15em;font-style:normal;color:#ffdca0;text-shadow:0 1px 4px #000}
+#hfab:active .o{transform:scale(.94)}
+html[data-screen=play]:not([data-tab=deduce]) #main h1{margin-bottom:20px}
+html[data-screen=play]:not([data-tab=deduce]) #main>.back{margin-right:70px}
+@keyframes hglow{0%,100%{box-shadow:0 0 12px 3px rgba(255,196,110,.4),0 0 28px 8px rgba(255,170,80,.15)}50%{box-shadow:0 0 20px 7px rgba(255,196,110,.65),0 0 46px 14px rgba(255,170,80,.28)}}
+@media (prefers-reduced-motion:reduce){#hfab .o{animation:none;box-shadow:0 0 16px 5px rgba(255,196,110,.5)}}
 body:has(#main.cvon) #hfab,body:has(#nav[hidden]) #hfab,html:not([data-screen=play]) #hfab,html[data-tab=deduce] #hfab{display:none}
 .pq{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:5;background:#121c26;border:2px solid #d9a441;border-radius:10px;padding:10px 14px 12px;margin:10px 0 12px;color:#fff;font-size:19px;font-weight:800;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .pq small{display:block;color:#d9a441;font-size:12px;letter-spacing:.12em;margin-bottom:2px}
@@ -817,7 +834,7 @@ function viewHome(){
   // 開いて最初は「タップしてはじめる」で止める（iPhone はタップまで音を出せないため。このタップで BGM が始まる）
   if(!UI.gated) return '<div class="home gate" data-a="gate"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div><p class="tapgo">タップしてはじめる</p></div>';
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第9版（2026/12/7 13:29）</div></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第10版（2026/12/7 14:27）</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
@@ -832,7 +849,7 @@ function viewCont(){
   var h='<a class="back" data-a="home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>タイトルへ</a><h1 style="font-size:22px">つづきから</h1>', ip=inProgress();
   if(ip){
     var sv=load(ip.id), n=(sv.clues||[]).length;
-    h+='<h2>いまやっている続き</h2><button class="card tap" data-a="start" data-v="'+esc(ip.id)+'"><div class="mark">▶</div><div><div class="t">第'+ip.no+'話　'+esc(ip.title)+'</div>'+
+    h+='<h2>いまやっている続き</h2><button class="card tap resume" data-a="start" data-v="'+esc(ip.id)+'"><div class="mark">▶</div><div><div class="t">第'+ip.no+'話　'+esc(ip.title)+'</div>'+
        '<div class="s">手がかり'+n+'件</div></div><span class="chev">›</span></button>';
   } else h+='<p class="muted">中断している話はありません。</p>';
   h+='<h2>話の一覧（最初から遊ぶ）</h2>'+caseCards();
@@ -845,7 +862,7 @@ function viewSettings(){
   return '<a class="back" data-a="home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>タイトルへ</a><h1 style="font-size:22px">設定</h1>'+
     '<div class="card sett"><div class="t">文字の大きさ</div>'+seg('fs',[['s','小'],['m','標準'],['l','大']])+'</div>'+
     '<div class="card sett"><div class="t">嵐の演出（雨・稲光・波）</div>'+seg('fx',[['on','オン'],['weak','弱め'],['off','オフ']])+'</div>'+
-    '<div class="card sett"><div class="t">音（効果音・BGM）</div>'+seg('snd',[['on','オン'],['off','オフ']])+'<p class="muted" style="margin:8px 0 0;font-size:13px">音楽：魔王魂　効果音：効果音ラボ</p></div>'+
+    '<div class="card sett"><div class="t">音（効果音・BGM）</div>'+seg('snd',[['on','オン'],['off','オフ']])+'</div>'+
     '<div class="card sett"><div class="t">保存データの消去</div><p class="muted" style="margin:6px 0 10px">進み具合・クリアの印・設定がすべて消えます。</p><button class="btn warm" data-a="wipe1">消去する</button></div>';
 }
 function viewIntro(){
@@ -862,11 +879,12 @@ function viewIntro(){
 function overNote(){ return ''; }
 var HOTARU={id:'hotaru',name:'海 ほたる',role:'役場職員',sil:{bg:'#86ad9f',body:'slim',hair:'bob'}};
 function hotaruSay(){
-  if(S.timeUp) return '夜が明けました。集めたことで、推理に進みましょう。';
+  if(S.timeUp) return '夜が明けてしまいました\nここまでに集めた手がかりで、下の「推理」を進めましょう';
   var nd=(CASE.nudges||[]).filter(function(n){ return S.clues.indexOf(n.need)<0; })[0];
   if(nd) return nd.say;
-  return '材料はそろいました。「推理」に進みましょう。';
+  return '手がかりは、もうそろったと思います\n下の「推理」を開いて、いっしょに整理してみましょう';
 }
+function hsay(s){ return String(s).split('\n').map(function(x){ return 'ほたる「'+x+'」'; }); }
 function hotaruSum(){
   var done=(CASE.acts||[]).slice(0,S.ps||0).filter(function(a){ return a.sum; });
   if(!done.length) return 'まだ、はっきりしたことはありません。手がかりを集めて、「推理」を見てみましょう。';
@@ -874,7 +892,7 @@ function hotaruSum(){
 }
 function roleOf(p){ return String(p.role||'').replace(/（\d+）/,''); }
 function hfab(){
-  var b=$('hfab'); if(!b){ b=document.createElement('button'); b.id='hfab'; b.setAttribute('data-a','hotaru'); b.setAttribute('aria-label','ほたるに相談'); b.innerHTML=avatar(HOTARU)+'<i>相談</i>'; document.body.appendChild(b); }
+  var b=$('hfab'); if(!b){ b=document.createElement('button'); b.id='hfab'; b.setAttribute('data-a','hotaru'); b.setAttribute('aria-label','ほたるに相談'); b.innerHTML='<span class="o">'+avatar(HOTARU)+'</span><i>相談</i>'; document.body.appendChild(b); }
 }
 function viewLook(){
   if(UI.place){
@@ -1013,7 +1031,7 @@ function viewPeople(){
     if(p===HOTARU){ h+='<button class="btn" data-a="hotaru">話を聞く</button>'; return h; }
     if(S.talked[p.id]) h+=convo(p,p.talk+((p.clues||[]).length?'\n【ノートに追記】'+p.clues.map(function(c){ return c.title; }).join('、'):''),'t:'+p.id);
     (p.confront||[]).forEach(function(f){
-      if(S.conf[p.id+':'+f.with]) h+='<div class="shownote">「'+esc(clueById(f.with).title)+'」を見せた</div>'+convo(p,f.text+((f.clues||[]).length?'\n【ノートに追加】'+f.clues.map(function(c){ return c.title; }).join('、'):''),'c:'+p.id+':'+f.with);
+      if(S.conf[p.id+':'+f.with]) h+=convo(p,f.text+((f.clues||[]).length?'\n【ノートに追加】'+f.clues.map(function(c){ return c.title; }).join('、'):''),'c:'+p.id+':'+f.with);
     });
     if(UI.msg.person) h+=convo(p,UI.msg.line,UI.msg.k,true);
     if(S.timeUp){ h+=overNote()+(S.talked[p.id]?'':'<button class="btn" disabled>話を聞く<small>時間切れ</small></button>'); }
@@ -1057,7 +1075,7 @@ function viewNotes(){
   var parents=owned.filter(function(c){ return !c.of; });
   if(!parents.length) h+='<p class="muted">まだありません。</p>';
   parents.forEach(function(c){
-    h+='<div class="ncard"><div class="t">'+esc(c.title)+'</div><div class="b">'+esc(c.body)+'</div>'+(c.img?'<img src="'+esc(c.img)+'" alt="">':'');
+    h+='<div class="ncard"><div class="t">'+esc(c.title)+'</div>'+(c.body?'<div class="b">'+esc(c.body)+'</div>':'')+(c.img?'<img src="'+esc(c.img)+'" alt="">':'');
     owned.filter(function(x){ return x.of===c.id; }).forEach(function(x){ h+='<div class="ad">＋ '+esc(x.body)+'</div>'; });
     h+='</div>';
   });
@@ -1089,9 +1107,18 @@ function viewActs(){ return viewDeduce(); }
 function pCards(){ return S.clues.map(clueById).filter(function(c){ return c && !c.of; }); }
 function pWrong(a){ return (UI.wr&&UI.wr.id===a.id) ? convo(null,UI.wr.text,UI.wr.k,true) : ''; }
 function pq(a,lab){ return '<div class="pq"><small>'+lab+'</small>'+esc(a.prompt)+'</div>'; }
+/* 手がかりの小窓：書類は絵、人の話はその人の顔、そのほかは見つけた場所の絵 */
+function thumbOf(c){
+  if(c.img) return '<img src="'+esc(c.img)+'" alt="">';
+  var who=null, at=null;
+  (CASE.people||[]).forEach(function(p){ (p.clues||[]).forEach(function(x){ if(x.id===c.id) who=p; }); (p.confront||[]).forEach(function(f){ (f.clues||[]).forEach(function(x){ if(x.id===c.id) who=p; }); }); });
+  if(who) return personArt(who,'avatar');
+  (CASE.places||[]).forEach(function(p){ p.items.forEach(function(i){ if(i.clue&&i.clue.id===c.id) at=p; }); });
+  return at&&at.scene ? sceneSvg(at.scene) : '';
+}
 function pEvidence(a){
   var h=pq(a,'ほたるの問い　手がかりで答える');
-  pCards().forEach(function(c){ h+='<button class="note" data-a="pev" data-v="'+c.id+'"><div class="t">'+esc(c.title)+'</div><div class="b">'+esc(c.body)+'</div></button>'; });
+  pCards().forEach(function(c){ h+='<button class="note ev" data-a="pev" data-v="'+c.id+'"><div class="im">'+thumbOf(c)+'</div><div class="x"><div class="t">'+esc(c.title)+'</div>'+(c.body?'<div class="b">'+esc(c.body)+'</div>':'')+'</div></button>'; });
   return h+pWrong(a);
 }
 function pBlank(a){
@@ -1104,6 +1131,13 @@ function pBlank(a){
     h+='</div>';
   });
   h+='<button class="btn warm" data-a="pbs" style="margin-top:12px"'+((st[0]>=0&&st[1]>=0)?'':' disabled')+'>これだ</button>';
+  return h+pWrong(a);
+}
+/* 名前を打ち込む問い。カタカナ・空白・全角半角の違いは無視する */
+function nrm(t){ return String(t||'').normalize('NFKC').replace(/\s/g,'').replace(/[\u30a1-\u30f6]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0x60); }); }
+function pInput(a){
+  var h=pq(a,'ほたるの問い　名前を書く');
+  h+='<form class="pin" data-pin="1"><input id="pinv" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="名前を入れる" value="'+esc(UI.pinv||'')+'"><button class="btn warm" type="submit">これだ</button></form>';
   return h+pWrong(a);
 }
 function pPick(a){
@@ -1120,7 +1154,7 @@ function viewDeduce(){
   var miss=(a.needs||[]).filter(function(n){ return S.clues.indexOf(n)<0; });
   if(miss.length){
     var nd=(CASE.nudges||[]).filter(function(x){ return x.need===miss[0]; })[0];
-    return h+convo(null,'まだ、材料が足りません。'+(nd?'\nほたる「'+nd.say+'」':''),'nud:'+miss[0]+':'+(UI.nk||(UI.nk=Date.now())),true);
+    return h+convo(null,'まだ、材料が足りません。'+(nd?'\n'+hsay(nd.say).join('\n'):''),'nud:'+miss[0]+':'+(UI.nk||(UI.nk=Date.now())),true);
   }
   var k='a:'+a.id;
   if(a.t==='say'){
@@ -1129,7 +1163,7 @@ function viewDeduce(){
   }
   if(a.lead) h+=convo(null,a.lead,k+':l',true);
   if(!(S.pa&&S.pa[a.id])){
-    return h+(a.t==='evidence'?pEvidence(a):a.t==='blank'?pBlank(a):pPick(a));
+    return h+(a.t==='evidence'?pEvidence(a):a.t==='blank'?pBlank(a):a.t==='input'?pInput(a):pPick(a));
   }
   return h+convo(null,a.expl,k+':e',true)+(S.read&&S.read[k+':e']?'<button class="btn" data-a="pnext">つぎへ</button>':'');
 }
@@ -1274,6 +1308,13 @@ var actions = {
     if(key===a.ok){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; UI.bl=null; save(); playSE('ok'); return; }
     playSE('ng'); UI.wr={ k:'w:'+Date.now()+Math.random(), id:a.id, text:(a.combos&&a.combos[key])||a.wrong };
   },
+  pin: function(){
+    var a=curAct(); if(!a||a.t!=='input') return;
+    var el=$('pinv'), v=nrm(el?el.value:''); UI.pinv=el?el.value:''; if(!v) return 'noop';
+    if((a.ok||[]).some(function(x){ return nrm(x)===v; })){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; UI.pinv=''; save(); playSE('ok'); return; }
+    var rp=null; Object.keys(a.replies||{}).forEach(function(k){ if(nrm(k)===v) rp=a.replies[k]; });
+    playSE('ng'); UI.wr={ k:'w:'+Date.now()+Math.random(), id:a.id, text:rp||a.wrong };
+  },
   ppick: function(v){
     var a=curAct(); if(!a||a.t!=='pick') return;
     if(v===a.ok){ S.pa=S.pa||{}; S.pa[a.id]=true; UI.wr=null; save(); playSE('ok'); return; }
@@ -1300,7 +1341,7 @@ var actions = {
   },
   closeover: function(){ $('overlay').innerHTML=''; },
   hotaru: function(){
-    var L=['ほたる「'+hotaruSay()+'」'];
+    var L=hsay(hotaruSay());
     var done=(CASE.acts||[]).slice(0,S.ps||0).filter(function(x){ return x.sum; });
     if(done.length){ L.push('ほたる「ここまでにわかったことです」'); done.forEach(function(x){ L.push('ほたる「'+x.sum+'」'); }); }
     UI.cw={text:L.join('\n'),k:'h:'+Date.now()};
@@ -1373,12 +1414,22 @@ function sndSync(){
     if(!want && !SND.tr[k]) return;
     var t=track(k); if(want===t.on) return; t.on=want;
     t.g.gain.cancelScheduledValues(now); t.g.gain.setValueAtTime(t.g.gain.value,now);
-    if(want){ try{ var pp=t.a.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){} t.g.gain.linearRampToValueAtTime(TRACKS[k][1],now+1.5); }
+    if(want){ if(!t.a.getAttribute('src')) t.a.src='sound/'+TRACKS[k][0]+'.mp3'; try{ var pp=t.a.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){} t.g.gain.linearRampToValueAtTime(TRACKS[k][1],now+1.5); }
     else { t.g.gain.linearRampToValueAtTime(0,now+1.2); setTimeout(function(){ if(!t.on) t.a.pause(); },1400); }
   });
 }
 document.addEventListener('click',sndUnlock,true);
-document.addEventListener('visibilitychange',function(){ if(!SND.ctx) return; if(document.hidden) SND.ctx.suspend(); else SND.ctx.resume(); });
+document.addEventListener('submit',function(e){ if(!e.target.closest('[data-pin]')) return; e.preventDefault(); var i=$('pinv'); if(i) i.blur(); if(actions.pin()!=='noop') render(); });
+/* 画面を離れたら曲を止める（鳴らしたままだと iPhone のロック画面に再生中として残り、そこをタップすると同じサイトの別のアプリが開くため） */
+function sndAway(){ if(!SND.ctx) return; SND.ctx.suspend();
+  /* 止めるだけでは「一時停止中」として残るため、曲を手放す */
+  Object.keys(SND.tr).forEach(function(k){ var a=SND.tr[k].a; try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} });
+  try{ if(navigator.mediaSession){ navigator.mediaSession.playbackState='none'; navigator.mediaSession.metadata=null; } }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(!SND.ctx) return;
+  if(document.hidden){ sndAway(); return; }
+  SND.ctx.resume(); Object.keys(SND.tr).forEach(function(k){ var t=SND.tr[k]; if(!t.a.getAttribute('src')) t.a.src='sound/'+TRACKS[k][0]+'.mp3'; if(t.on){ try{ var pp=t.a.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){} } });
+});
+window.addEventListener('pagehide',sndAway);
 /* 推理で分かった瞬間の判子。タップか3秒で閉じる */
 function showStamp(sum){
   playSE('stamp');
@@ -1453,6 +1504,7 @@ document.addEventListener('click', function(e){
   var lg=e.target.closest('.lgb'); if(lg){ cvLog(lg); return; }
   var rd=e.target.closest('.rdb'); if(rd){ cvReread(rd); return; }
   if(e.target.closest('.lgbox,.rdbox')) return;
+  if(UI.cw && /^h:/.test(UI.cw.k) && document.querySelector('#cwin .cvw.adv') && !e.target.closest('#cwin,#nav,#overlay,#hfab')){ UI.cw=null; e.preventDefault(); render(); return; }
   if(UI.screen==='play' && (UI.tab==='look'||UI.tab==='people'||UI.tab==='deduce') && e.target.closest('.cvw.adv .advwin') && !e.target.closest('[data-a],a,button,#nav,#overlay') && cvAdvance()) return;
   var el=e.target.closest('[data-a]'); if(!el || el.disabled) return;
   if($('main').classList.contains('cvon') && el.closest('#main') && !el.closest('#cwin') && !el.closest('.back')) return;

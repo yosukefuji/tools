@@ -1,4 +1,4 @@
-const CACHE = 'chuzai-v9';  // build.py が app.json の version から埋める
+const CACHE = 'chuzai-v10';  // build.py が app.json の version から埋める
 const ASSETS = [
   './',
   './index.html',
