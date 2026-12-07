@@ -779,12 +779,23 @@ function band(){
 function navGap(){ document.body.classList.add('cvgap'); clearTimeout(navGap.t); navGap.t=setTimeout(function(){ document.body.classList.remove('cvgap'); twKick(); },380); }
 /* 会話の終わりの区切り：画面を消して止まり、タップするまで次へ進まない（次の会話も移動も起こらない） */
 /* 会話の終わり：最後の一言（▼）をタップしたら、画面を一度消してから次を出す。消えているあいだのタップは受けない */
+/* 固まり止め：覆い・暗転が長く残っていたら外す。起きたエラーは設定の画面の下に出す（原因を調べるため） */
+function noteErr(err){ try{ localStorage.setItem('chuzai:err', new Date().toLocaleString('ja-JP')+' '+UI.screen+'/'+UI.tab+' '+String(err&&err.stack||err).slice(0,300)); }catch(e){} }
+window.addEventListener('error',function(e){ noteErr(e.error||e.message); });
+window.addEventListener('unhandledrejection',function(e){ noteErr(e.reason); });
+setInterval(function(){
+  var now=Date.now(), tb=$('tapblock'), sc=$('scenecut');
+  if(tb && now-(tb._t||now)>2500){ tb.remove(); noteErr('stuck:tapblock'); }
+  if(sc){ sc._t=sc._t||now; if(now-sc._t>4000){ sc.remove(); noteErr('stuck:scenecut'); } }
+  if(document.body.classList.contains('cvgap')){ var g=document.body._gap=document.body._gap||now; if(now-g>2500){ document.body.classList.remove('cvgap'); document.body._gap=0; noteErr('stuck:cvgap'); twKick(); } } else document.body._gap=0;
+},1000);
 function cvBreak(then){
   document.body.classList.add('cvgap');
   var b=document.createElement('div'); b.id='tapblock';
   b.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); });
   document.body.appendChild(b);
-  setTimeout(function(){ if(then) then(); b.remove(); document.body.classList.remove('cvgap'); twKick(); },550);
+  b._t=Date.now();
+  setTimeout(function(){ try{ if(then) then(); }catch(err){ noteErr(err); } b.remove(); document.body.classList.remove('cvgap'); twKick(); },550);
 }
 function heroUrl(){ var t=(ART!=='a')&&ART_SET&&ART_SET.title_bg; return t&&t.charAt(0)!=='<' ? t : 'art/title/island.webp'; }
 function render(){
@@ -834,7 +845,7 @@ function viewHome(){
   // 開いて最初は「タップしてはじめる」で止める（iPhone はタップまで音を出せないため。このタップで BGM が始まる）
   if(!UI.gated) return '<div class="home gate" data-a="gate"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div><p class="tapgo">タップしてはじめる</p></div>';
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第11版（2026/12/7 14:37）</div></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第12版（2026/12/7 14:45）</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
@@ -863,7 +874,7 @@ function viewSettings(){
     '<div class="card sett"><div class="t">文字の大きさ</div>'+seg('fs',[['s','小'],['m','標準'],['l','大']])+'</div>'+
     '<div class="card sett"><div class="t">嵐の演出（雨・稲光・波）</div>'+seg('fx',[['on','オン'],['weak','弱め'],['off','オフ']])+'</div>'+
     '<div class="card sett"><div class="t">音（効果音・BGM）</div>'+seg('snd',[['on','オン'],['off','オフ']])+'</div>'+
-    '<div class="card sett"><div class="t">保存データの消去</div><p class="muted" style="margin:6px 0 10px">進み具合・クリアの印・設定がすべて消えます。</p><button class="btn warm" data-a="wipe1">消去する</button></div>';
+    '<div class="card sett"><div class="t">保存データの消去</div><p class="muted" style="margin:6px 0 10px">進み具合・クリアの印・設定がすべて消えます。</p><button class="btn warm" data-a="wipe1">消去する</button></div>'+(function(){ var e=null; try{ e=localStorage.getItem('chuzai:err'); }catch(x){} return e?'<p class="muted" style="font-size:12px;word-break:break-all;margin-top:14px">不具合の記録：'+esc(e)+'</p>':''; })();
 }
 function viewIntro(){
   var h='<h1>第'+CASE.no+'話　'+esc(CASE.title)+'</h1><div class="story" style="margin-top:16px">'+CASE.intro.map(function(l){ return '<p>'+esc(l)+'</p>'; }).join('')+'</div>';
@@ -1519,7 +1530,7 @@ document.addEventListener('click', function(e){
   if(a!=='hotaru') UI.cw=null;
   e.preventDefault();
   var y0=window.scrollY;
-  var r=fn(el.getAttribute('data-v'), el);
+  var r; try{ r=fn(el.getAttribute('data-v'), el); }catch(err){ noteErr(err); }
   if(r!=='async' && r!=='noop'){ render(); if(KEEP[a]){ cwSync(); window.scrollTo(0,y0); } }   /* 会話欄の置き場（下の余白）を先に作ってから位置を戻す */
 });
 
