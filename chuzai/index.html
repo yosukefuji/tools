@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="波留島駐在所">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -30,7 +31,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 /* 上の帯（時計とかぶらない） */
 .band{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--teal);color:#fff;
-  padding:calc(6px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+  padding:calc(44px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
 .band-in{max-width:640px;margin:0 auto}
 .band-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .band b{font-size:18px;letter-spacing:.02em}
@@ -207,12 +208,13 @@ html[data-screen=intro] #hero{display:block}
 html[data-screen=play] #hero::after{background:linear-gradient(rgba(8,14,22,.66),rgba(8,14,22,.52) 40%,rgba(8,14,22,.7))}
 html[data-screen=end] #hero::after{background:linear-gradient(rgba(10,24,40,.30),rgba(10,24,40,.50))}
 html[data-screen=intro] #hero::after{background:linear-gradient(rgba(8,14,22,.7),rgba(8,14,22,.6))}
-html[data-screen=home] #artsw{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));opacity:.6}
+html[data-screen=home] #artsw{bottom:auto;top:calc(44px + env(safe-area-inset-top,0px));opacity:.6}
 .home{min-height:calc(100svh - 70px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .home .ttl{padding-top:6vh;text-align:center}
 .home .ttl small{display:block;color:#a9c3d1;letter-spacing:.3em;font-size:12px;margin-bottom:8px}
 .home .ttl h1{font-size:clamp(26px,8.2vw,44px);line-height:1.25;margin:0;letter-spacing:.04em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .home .ttl p{margin:14px 0 0;color:#d6e4ec;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.home.gate{cursor:pointer}.home .tapgo{text-align:center;color:#e8f0f4;font-size:17px;letter-spacing:.2em;margin:0 0 18vh;text-shadow:0 1px 8px rgba(0,0,0,.8);animation:bl 1.6s infinite}
 .home .lead{color:#a9c3d1;font-size:13px;letter-spacing:.1em;margin:0 0 8px}
 .home .card{background:rgba(14,24,34,.72);border-color:rgba(255,255,255,.16);color:#eef4f7;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .home .card .s{color:#b4c7d1}
@@ -240,7 +242,7 @@ html[data-fx=weak] .tree{animation:none}
 html[data-screen=prologue] #hero,html[data-screen=prologue] .tree{display:none}
 html[data-screen=prologue]:not([data-pro=storm]) #fx,html[data-screen=prologue]:not([data-pro=storm]) #stormB{display:none}
 html[data-screen=prologue] .band{display:none}
-html[data-screen=prologue] .wrap{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+html[data-screen=prologue] .wrap{padding-top:calc(44px + env(safe-area-inset-top,0px))}
 .rbar{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:#24313a;margin-bottom:8px}
 .rbar button{font-weight:700;color:#24313a;background:rgba(255,255,255,.7);border-radius:10px;padding:5px 10px;font-size:13px}
 .rbar button[disabled]{opacity:.35}
@@ -404,8 +406,7 @@ html[data-screen=play] .link{color:#cfe0e8}
 #main{transition:opacity .45s ease-out}
 body.cvgap #main{opacity:0;transition:none;pointer-events:none}
 body:has(#scenecut) #pwin{visibility:hidden}
-#tapblock{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(5,10,16,.55);cursor:pointer;animation:bfade .3s}
-#tapblock span{color:#cfe0e8;font-size:14px;letter-spacing:.12em;opacity:.8;animation:bl 1.6s infinite}
+#tapblock{position:fixed;inset:0;z-index:90}
 .home .upd{text-align:center;color:#a9c3d1;font-size:12px;letter-spacing:.06em;margin-top:2px}
 /* 夜明け（エピローグ）は明るく */
 html[data-dawn] #hero::after{background:linear-gradient(rgba(10,24,40,.25),rgba(10,24,40,.45))!important}
@@ -751,11 +752,13 @@ function band(){
 /* 移動や会話の終わりで、画面を一度消してから出し直す */
 function navGap(){ document.body.classList.add('cvgap'); clearTimeout(navGap.t); navGap.t=setTimeout(function(){ document.body.classList.remove('cvgap'); twKick(); },380); }
 /* 会話の終わりの区切り：画面を消して止まり、タップするまで次へ進まない（次の会話も移動も起こらない） */
+/* 会話の終わり：最後の一言（▼）をタップしたら、画面を一度消してから次を出す。消えているあいだのタップは受けない */
 function cvBreak(then){
   document.body.classList.add('cvgap');
-  var b=document.createElement('div'); b.id='tapblock'; b.innerHTML='<span>タップで続ける</span>';
-  b.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); b.remove(); document.body.classList.remove('cvgap'); if(then) then(); twKick(); });
+  var b=document.createElement('div'); b.id='tapblock';
+  b.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); });
   document.body.appendChild(b);
+  setTimeout(function(){ if(then) then(); b.remove(); document.body.classList.remove('cvgap'); twKick(); },550);
 }
 function heroUrl(){ var t=(ART!=='a')&&ART_SET&&ART_SET.title_bg; return t&&t.charAt(0)!=='<' ? t : 'art/title/island.webp'; }
 function render(){
@@ -802,8 +805,10 @@ function inProgress(){
   return best;
 }
 function viewHome(){
+  // 開いて最初は「タップしてはじめる」で止める（iPhone はタップまで音を出せないため。このタップで BGM が始まる）
+  if(!UI.gated) return '<div class="home gate" data-a="gate"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div><p class="tapgo">タップしてはじめる</p></div>';
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第7版（2026/12/6 19:22）</div></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第8版（2026/12/7 9:58）</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
@@ -939,7 +944,7 @@ function cvStack(L){
 function advInner(L, i){
   var x=L[i], prev=i>0?L[i-1]:null;
   return '<div class="lgbox"></div>'+(x.img?'<div class="bigimg"><img src="'+esc(x.img)+'" alt=""></div>':bigHtml(x.big, !prev||nmOf(prev.big)!==nmOf(x.big)))+'<div class="advav">'+(x.k==='say'?'<div class="av">'+x.av+'</div><span class="who">'+x.n+'</span>':'')+'<div class="bt"><button class="bkb" type="button"'+(i===0?' disabled':'')+'>‹ もどる</button><button class="lgb" type="button">ログ</button></div></div>'+
-    '<div class="advwin'+(x.k==='say'?'':x.k==='clue'?' nar clue':' nar')+'"><div class="tx">'+x.t+'</div>'+
+    '<div class="advwin'+(x.k==='say'?'':x.k==='clue'?' nar clue':' nar')+'"><div class="tx">'+x.t+'</div>'+(i===L.length-1?'<span class="nx">▼</span>':'')+
     '</div>';
 }
 function nmOf(p){ return p ? (p.id||p.name) : ''; }
@@ -1148,6 +1153,7 @@ var actions = {
   proSkip: function(){ endPro(); return 'async'; },
   home: function(){ document.documentElement.removeAttribute('data-pro'); UI.screen='home'; window.scrollTo(0,0); },
   goCont: function(){ UI.screen='cont'; window.scrollTo(0,0); },
+  gate: function(){ UI.gated=true; },
   goSet: function(){ $('overlay').innerHTML=''; UI.screen='settings'; window.scrollTo(0,0); },
   goNew: function(){ var c=playable()[0]; if(c) return actions.startnew(c.id,null,'pro'); },
   startnew: function(v, el, mode){
@@ -1329,7 +1335,11 @@ function track(k){
   if(SND.tr[k]) return SND.tr[k];
   var a=new Audio('sound/'+TRACKS[k][0]+'.mp3'); a.loop=true; a.preload='auto';
   var g=SND.ctx.createGain(); g.gain.value=0;
-  try{ SND.ctx.createMediaElementSource(a).connect(g); g.connect(SND.master); }catch(e){}
+  try{ var src=SND.ctx.createMediaElementSource(a);
+    if(k==='storm'){ // 雷雨の音の高い「ジリジリ」（雨のさあっという音）を削り、雷の低い響きを残す
+      var lp=SND.ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; lp.Q.value=.5; src.connect(lp); lp.connect(g);
+    } else src.connect(g);
+    g.connect(SND.master); }catch(e){}
   return (SND.tr[k]={a:a,g:g,on:false});
 }
 /* いまの画面に合う BGM と嵐の音を決める */
@@ -1338,6 +1348,7 @@ function sndWant(){
   if(s==='prologue'){ var P=PRO_PAGES[PRO_I], t=P&&P.sc.tone; if(t==='storm'||t==='black'){ w.bgm='night'; w.storm=t==='storm'; } else w.bgm='dawn'; }
   else if(s==='play'){ var ca=UI.tab==='deduce'&&CASE&&S?curAct():null;
     if(ca&&ca.dawn) w.bgm='dawn'; else { w.bgm=UI.tab==='deduce'?'deduce':'night'; w.storm=true; } }
+  else if(s==='home'&&UI.gated){ w.bgm='night'; w.storm=true; }
   else if(s==='end') w.bgm='dawn';
   return w;
 }
