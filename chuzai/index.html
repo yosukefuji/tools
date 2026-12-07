@@ -347,15 +347,16 @@ body:has(#cwin) .toast{bottom:calc(var(--cwh) + 170px + env(safe-area-inset-bott
 html[data-pro=black] #sky{background:#000!important}
 html[data-pro=black] .rbar{opacity:.5}
 /* 捜査中のボタン：夜の島の雰囲気（全部おなじ見た目） */
-html[data-screen=play] .btn,html[data-screen=play] .btn.ghost,html[data-screen=play] .btn.warm,html[data-screen=play] .card.tap,html[data-screen=play] .note,html[data-screen=play] .choice,html[data-screen=play] .back,html[data-screen=cont] .card.tap,html[data-screen=cont] .btn,html[data-screen=cont] .back,html[data-screen=settings] .btn,html[data-screen=settings] .back{background:linear-gradient(#5d7d94,#3f5c72);color:#f4f8fa;border:1px solid rgba(255,255,255,.22);border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28)}
+html[data-screen=play] .btn,html[data-screen=play] .btn.ghost,html[data-screen=play] .btn.warm,html[data-screen=play] .card.tap,html[data-screen=play] .note,html[data-screen=play] .choice,html[data-screen=play] .back,html[data-screen=cont] .card.tap,html[data-screen=cont] .btn,html[data-screen=cont] .back,html[data-screen=settings] .btn,html[data-screen=settings] .back{background:rgba(18,28,38,.86);color:#f4f8fa;border:2px solid rgba(255,255,255,.5);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 html[data-screen=play] .btn{letter-spacing:.14em}
-html[data-screen=play] .btn:active,html[data-screen=play] .card.tap:active,html[data-screen=play] .note:active,html[data-screen=play] .choice:active{background:#33506a}
+html[data-screen=play] .btn:active,html[data-screen=play] .card.tap:active,html[data-screen=play] .note:active,html[data-screen=play] .choice:active{background:#2a3e52}
 html[data-screen=play] .card.tap .t,html[data-screen=play] .note .t,html[data-screen=cont] .card.tap .t{color:#f4f8fa}
 html[data-screen=cont] .card.tap .s{color:#dbe6ec}
-html[data-screen=cont] .chev{color:#dbe6ec}
 html[data-screen=cont] .mark{background:rgba(255,255,255,.16);color:#f4f8fa}
 html[data-screen=play] .card.tap .s,html[data-screen=play] .note .b{color:#dbe6ec}
-html[data-screen=play] .chev{color:#dbe6ec}
+html[data-screen=play] .chev,html[data-screen=cont] .chev{color:#d9a441}
+html[data-screen=play] .card.tap .av,html[data-screen=play] .card.tap .thumb{border-radius:6px;overflow:hidden}
+html[data-screen=play] .card.tap .s{color:#b8c8d2}
 html[data-screen=play] .note.sel,html[data-screen=play] .choice.sel{border-color:rgba(255,255,255,.7);background:linear-gradient(rgba(84,64,24,.96),rgba(52,40,14,.96))}
 html[data-screen=play] .back{padding:6px 14px;font-weight:700}
 html[data-screen=play] h1,html[data-screen=play] h2{color:#e6eef2}
@@ -365,10 +366,18 @@ html[data-screen=play] .link{color:#cfe0e8}
 .ncard .ad{border-top-color:#cbbd98!important;color:#4a3a22!important}
 .vc{min-height:calc(100vh - var(--cwh) - 170px);display:flex;flex-direction:column}
 .vc h1{margin-bottom:10px}
-.vl{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px}
+.vl{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;padding-bottom:22px}
 .vl .card{margin-bottom:0;padding:9px 14px}
 .vl .card .av{width:48px;height:48px}
 .cvw.waiting{display:none}
+/* ほたるに相談：右上の丸いボタン。会話中・推理では出さない */
+#hfab{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,calc(50% - 308px));z-index:16;width:58px;height:58px;padding:0;border-radius:50%;overflow:hidden;background:rgba(18,28,38,.86);border:2px solid #d9a441;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#hfab .av{width:100%;height:100%}
+#hfab i{position:absolute;left:0;right:0;bottom:0;background:rgba(217,164,65,.92);color:#2a1c05;font:800 10px/1.5 sans-serif;letter-spacing:.1em;font-style:normal;text-align:center}
+#hfab:active{transform:scale(.94)}
+body:has(#main.cvon) #hfab,body:has(#nav[hidden]) #hfab,html:not([data-screen=play]) #hfab,html[data-tab=deduce] #hfab{display:none}
+.pq{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:5;background:#121c26;border:2px solid #d9a441;border-radius:10px;padding:10px 14px 12px;margin:10px 0 12px;color:#fff;font-size:19px;font-weight:800;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.pq small{display:block;color:#d9a441;font-size:12px;letter-spacing:.12em;margin-bottom:2px}
 #main.cvon>:not(#cwin):not(.back){visibility:hidden}
 .banner.sm{max-width:300px;margin-left:auto;margin-right:auto}
 .banner.sm.pb{max-width:230px}
@@ -785,7 +794,7 @@ function render(){
   if(UI.screen==='settings'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewSettings(); return; }
   if(UI.screen==='intro'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewIntro(); return; }
   if(UI.screen==='end'){ nav.hidden=true; m.className='wrap nonav'; m.innerHTML=viewEnd(); window.scrollTo(0,0); return; }
-  nav.hidden=false; m.className='wrap';
+  nav.hidden=false; m.className='wrap'; hfab(); document.documentElement.setAttribute('data-tab',UI.tab);
   var html = UI.tab==='look' ? viewLook() : UI.tab==='people' ? viewPeople() : UI.tab==='notes' ? viewNotes() : viewDeduce();
   if(UI.cw) html=html+convo(null,UI.cw.text,UI.cw.k,true);
   m.innerHTML=html;
@@ -808,7 +817,7 @@ function viewHome(){
   // 開いて最初は「タップしてはじめる」で止める（iPhone はタップまで音を出せないため。このタップで BGM が始まる）
   if(!UI.gated) return '<div class="home gate" data-a="gate"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div><p class="tapgo">タップしてはじめる</p></div>';
   return '<div class="home"><div class="ttl"><small>SOLITARY ISLAND MYSTERY</small><h1 class="nw">波留島駐在所事件簿</h1></div>'+
-    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第8版（2026/12/7 9:58）</div></div></div>';
+    '<div class="menu3"><button class="mbtn" data-a="goNew">はじめから</button><button class="mbtn" data-a="goCont">つづきから</button><button class="mbtn" data-a="goSet">設定</button><div class="upd">最終更新 第9版（2026/12/7 13:29）</div></div></div>';
 }
 function caseCards(){
   var rc=recLoad(), h='';
@@ -864,8 +873,8 @@ function hotaruSum(){
   return 'ここまでにわかったことです。\n'+done.map(function(a){ return '・'+a.sum; }).join('\n');
 }
 function roleOf(p){ return String(p.role||'').replace(/（\d+）/,''); }
-function hotaruBtn(){
-  return '<button class="card tap" data-a="person" data-v="hotaru">'+avatar(HOTARU)+'<div><div class="t">'+esc(HOTARU.name)+'</div><div class="s">'+esc(HOTARU.role)+'</div></div><span class="chev">›</span></button>';
+function hfab(){
+  var b=$('hfab'); if(!b){ b=document.createElement('button'); b.id='hfab'; b.setAttribute('data-a','hotaru'); b.setAttribute('aria-label','ほたるに相談'); b.innerHTML=avatar(HOTARU)+'<i>相談</i>'; document.body.appendChild(b); }
 }
 function viewLook(){
   if(UI.place){
@@ -970,6 +979,7 @@ function cvAdvance(){
     if(w._home&&w._home.parentNode){ w._home.parentNode.replaceChild(w,w._home); (w._gated||[]).forEach(function(n){ n.classList.remove('gated'); }); }
     w.classList.add('done'); w.classList.remove('adv'); w.innerHTML=''; w.classList.add('cvq');
     S.read=S.read||{}; S.read[k]=1; save();
+    if(k==='firsttalk'){ cvBreak(function(){ UI.person=CASE.first_talk.who; render(); }); return true; }
     if(/^a:.+:[es]$/.test(k) && UI.screen==='play' && UI.tab==='deduce'){ cvBreak(function(){ actions.pnext(); render(); }); return true; }
     cvBreak();
     try{ w.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
@@ -1025,7 +1035,8 @@ function viewPeople(){
     }
     return h;
   }
-  var h='<div class="vc"><h1 style="font-size:22px;text-align:center">だれに話を聞く？</h1>'+(S.timeUp?overNote():'')+'<div class="vl">'+hotaruBtn();
+  var ft=CASE.first_talk; if(ft && !S.talked[ft.who] && !(S.read&&S.read.firsttalk)) return '<div class="vc"></div>'+convo(null,ft.lines,'firsttalk',true);
+  var h='<div class="vc"><h1 style="font-size:22px;text-align:center">だれに話を聞く？</h1>'+(S.timeUp?overNote():'')+'<div class="vl">';
   CASE.people.forEach(function(p){
     h+='<button class="card tap" data-a="person" data-v="'+p.id+'">'+avatar(p)+'<div><div class="t">'+esc(p.name)+'</div><div class="s">'+esc(roleOf(p))+(S.talked[p.id]?'　✓':'')+'</div></div><span class="chev">›</span></button>';
   });
@@ -1077,9 +1088,10 @@ function curAct(){ return (CASE.acts||[])[S.ps||0]; }
 function viewActs(){ return viewDeduce(); }
 function pCards(){ return S.clues.map(clueById).filter(function(c){ return c && !c.of; }); }
 function pWrong(a){ return (UI.wr&&UI.wr.id===a.id) ? convo(null,UI.wr.text,UI.wr.k,true) : ''; }
+function pq(a,lab){ return '<div class="pq"><small>'+lab+'</small>'+esc(a.prompt)+'</div>'; }
 function pEvidence(a){
-  var h='<h2>'+esc(a.prompt)+'</h2>';
-  pCards().forEach(function(c){ h+='<button class="note" data-a="pev" data-v="'+c.id+'"><div class="t">'+esc(c.title)+'</div></button>'; });
+  var h=pq(a,'ほたるの問い　手がかりで答える');
+  pCards().forEach(function(c){ h+='<button class="note" data-a="pev" data-v="'+c.id+'"><div class="t">'+esc(c.title)+'</div><div class="b">'+esc(c.body)+'</div></button>'; });
   return h+pWrong(a);
 }
 function pBlank(a){
@@ -1095,7 +1107,7 @@ function pBlank(a){
   return h+pWrong(a);
 }
 function pPick(a){
-  var h='<h2>'+esc(a.prompt)+'</h2>';
+  var h=pq(a,'ほたるの問い　ひとつ選ぶ');
   a.options.forEach(function(o){ h+='<button class="choice" data-a="ppick" data-v="'+o.id+'">'+esc(o.label)+'</button>'; });
   return h+pWrong(a);
 }
@@ -1188,7 +1200,8 @@ var actions = {
   again: function(){ S=fresh(); save(); UI.newBest=[]; UI.sel=[]; UI.place=null; UI.person=null; UI.lastBad={}; UI.msg={}; startPrologue('case01_intro'); return 'async'; },
   tab: function(v){ UI.nk=0; UI.sel=[]; UI.tab=v; UI.place=null; UI.person=null; UI.showShow=false; UI.msg={}; window.scrollTo(0,0); },
   place: function(v){ UI.place=v||null; window.scrollTo(0,0); },
-  person: function(v){ UI.person=v||null; UI.showShow=false; UI.msg={}; window.scrollTo(0,0); },
+  person: function(v){ var ft=CASE&&CASE.first_talk; if(v && v!=='hotaru' && ft && !S.talked[ft.who]){ if(v!==ft.who) toast('まずは'+CASE.people.filter(function(x){ return x.id===ft.who; })[0].name+'の話を聞こう'); v=ft.who; }
+    UI.person=v||null; UI.showShow=false; UI.msg={}; window.scrollTo(0,0); },
   item: function(v){
     if(S.timeUp) return;
     var it=null; CASE.places.forEach(function(p){ p.items.forEach(function(i){ if(i.id===v) it=i; }); });
