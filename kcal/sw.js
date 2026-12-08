@@ -1,4 +1,4 @@
-const CACHE = 'kcal-v23';
+const CACHE = 'kcal-v24';
 const ASSETS = [
   './',
   './index.html',
