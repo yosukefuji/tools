@@ -1,10 +1,11 @@
-const CACHE = 'ref-20261205-r59';
+const CACHE = 'ref-20261208-r60';
 const ASSETS = [
   './',
   './index.html',
   './ic/bp_blue.png',
   './ic/dm_blue.png',
   './ic/img_blue.png',
+  './ic/liver_blue.png',
   './ic/lipid_blue.png',
   './ic/stroke_blue.png',
   './ic/thy_blue.png',
@@ -20,6 +21,7 @@ const ASSETS = [
   './stroke.html',
   './dm.html',
   './thyroid.html',
+  './liver.html',
   './img.html'
 ];
 
