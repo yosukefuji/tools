@@ -1,4 +1,4 @@
-const CACHE = 'ref-20261208-r60';
+const CACHE = 'ref-20261208-r61';
 const ASSETS = [
   './',
   './index.html',
