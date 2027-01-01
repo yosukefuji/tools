@@ -300,9 +300,9 @@ input[type=number].on,select.on{border-color:var(--c);background-color:color-mix
         <table>
           <tr><th>病態</th><th>エネルギー<br>kcal/kg</th><th>たんぱく質<br>g/kg</th><th>食塩 g</th></tr>
           <tr><td>糖尿病のみ</td><td>安静度による</td><td>—</td><td>—</td></tr>
-          <tr><td>CKD G1・G2</td><td>25–35</td><td>1.3未満</td><td>3以上6未満</td></tr>
-          <tr><td>CKD G3a</td><td>25–35</td><td>0.8–1.0</td><td>3以上6未満</td></tr>
-          <tr><td>CKD G3b–G5</td><td>25–35</td><td>0.6–0.8</td><td>3以上6未満</td></tr>
+          <tr><td>CKD G1・G2</td><td>25–35</td><td>1.3未満</td><td>6未満</td></tr>
+          <tr><td>CKD G3a</td><td>30–35</td><td>0.8–1.0</td><td>6未満</td></tr>
+          <tr><td>CKD G3b–G5</td><td>30–35</td><td>0.6–0.8</td><td>6未満</td></tr>
           <tr><td>血液透析</td><td>30–35</td><td>0.9–1.2</td><td>6未満</td></tr>
           <tr><td>腹膜透析</td><td>30–35</td><td>0.9–1.2</td><td>除水量×7.5＋尿量×5</td></tr>
           <tr><td>肝硬変 代償期</td><td>25–35</td><td>1.0–1.5</td><td>腹水あり 5–7</td></tr>
@@ -318,14 +318,14 @@ input[type=number].on,select.on{border-color:var(--c);background-color:color-mix
           <tr><td>再栄養 超高リスク</td><td>5–10<br>（現体重）</td><td>—</td><td>Na 1mmol/kg未満</td></tr>
         </table>
       </div>
-      <p style="margin:10px 0 0">エネルギー・たんぱく質はいずれも<b>標準体重あたり</b>。侵襲下（肥満でない場合）は<b>現体重あたり</b>、BMI 25以上では<b>調整体重あたり</b>で計算している。調整体重 ＝ 標準体重 ＋ 0.25×(現体重 − 標準体重)。標準体重は 身長(m)<sup>2</sup>×22、65歳以上は×22〜25。</p>
+      <p style="margin:10px 0 0">エネルギー・たんぱく質はいずれも<b>標準体重あたり</b>。侵襲下（肥満でない場合）は<b>現体重あたり</b>、BMI 25以上では<b>調整体重あたり</b>で計算している。調整体重 ＝ 標準体重 ＋ 0.25×(現体重 − 標準体重)。標準体重は 身長(m)<sup>2</sup>×22、65歳以上は×22〜25。CKD のたんぱく質は BMI 25以上でも<b>標準体重あたり</b>。CKD で侵襲下のときは、エネルギーの下限を25とし、たんぱく質は侵襲の量で出す。減量が目的のときも、エネルギーの下限は25とする。</p>
     </div>
   </details>
 
   <details>
     <summary>注記・出典</summary>
     <div class="body">
-    糖尿病治療ガイド／CKD食事療法基準2014／肝硬変診療GL2020・ESPEN 2019／肥満症診療GL2022／再栄養は NICE 2006・ASPEN 2020<br>
+    糖尿病治療ガイド2024／CKD食事療法基準2026（透析は2014年版）／肝硬変診療GL2020・ESPEN 2019／肥満症診療GL2022／再栄養は NICE 2006・ASPEN 2020<br>
     指示量は出発点であり、体重・血糖・アルブミン・BUN の動きを見て調整する。<br>
     <b>一般病棟を想定している。</b>ICU で使う permissive underfeeding（肥満の重症患者に現体重あたり11〜14 kcal/kg）は入れていない。<br>
     「ベッド上安静が中心 20〜25」はガイドラインの区分ではなく、入院中の目安として置いたもの。<br>
@@ -334,7 +334,7 @@ input[type=number].on,select.on{border-color:var(--c);background-color:color-mix
     再栄養の日ごとの量は Friedli ら(2018)の表、リスク区分は NICE(2006) による。<br>
     </div>
   </details>
-  <div class="ver">最終更新 第24版（2026/12/8 15:41）</div>
+  <div class="ver">最終更新 第25版（2027/1/1 13:43）</div>
 </div>
 
 <script>
@@ -480,7 +480,8 @@ function calc(){
   const obese = bmi >= 25, sevObese = bmi >= 35;
 
   if (hd) apply(30, 35, '透析');
-  else if (ckd) apply(25, 35, 'CKD');
+  // 2026年版：たんぱく質制限を行う場合は 30 kcal/kg 以上が望ましい（G1・G2、侵襲下、減量が目的のときは 25 から）
+  else if (ckd) apply((stage !== 'g12' && !stress && !(lose && obese)) ? 30 : 25, 35, 'CKD');
   // 非代償期は低栄養・サルコペニアの回避が先に立つので下限を上げる（ESPEN 30〜35、AASLD/EASL は35〜）
   if (cirr) apply(decomp ? 30 : 25, (decomp || !dm) ? 35 : 30, '肝硬変' + (decomp ? '非代償期' : ''));
   if (stress) apply(acute ? 20 : 25, acute ? 25 : 30, '侵襲下');
@@ -535,7 +536,7 @@ function calc(){
   // たんぱく質は病態ごとに範囲を集め、重なりを1行で出す（CKD＋侵襲などで2行出ないように）
   const prot = [];
   const addP = function(name, a, b, per, tail){
-    const pbase = (per === '現体重') ? wt : (useAdj ? aw : tw);
+    const pbase = (per === '現体重') ? wt : ((useAdj && name !== 'CKD') ? aw : tw);  // CKD は標準体重（2026年版 表3 注1）
     prot.push({name:name, lo:(a === null ? 0 : pbase*a), hi:pbase*b, none:(a === null), tail:tail || ''});
   };
   let protClash = false, protShown = 0, protPick = '';
@@ -553,12 +554,15 @@ function calc(){
     }
     extra.push(['リン', 'たんぱく質(g)×15 mg 以下']);
   } else if (ckd){
-    if (stage === 'g12') addP('CKD', null, 1.3, '標準体重', '（過剰にしない）');
+    // 2026年版：異化亢進状態ではたんぱく質制限を行わない。侵襲下は CKD の範囲を入れず、侵襲の量を出す
+    if (stress) { /* 制限しない */ }
+    else if (stage === 'g12') addP('CKD', null, 1.3, '標準体重', '（過剰にしない）');
     else if (stage === 'g3a') addP('CKD', 0.8, 1.0, '標準体重');
     else addP('CKD', 0.6, 0.8, '標準体重');
-    extra.push(['食塩', '3 以上 6 g 未満']);
-    if (stage === 'g3b') extra.push(['カリウム', '2000 mg 以下']);
-    if (stage === 'g45') extra.push(['カリウム', '1500 mg 以下']);
+    extra.push(['食塩', '6 g 未満']);
+    // 2026年版：カリウム制限は、血清カリウム値が施設の上限を超える場合のみ
+    if (stage === 'g3b') extra.push(['カリウム（高カリウム血症のとき）', '2000 mg 以下']);
+    if (stage === 'g45') extra.push(['カリウム（高カリウム血症のとき）', '1500 mg 以下']);
   }
 
   if (cirr){
@@ -635,6 +639,14 @@ function calc(){
   if ((hd || ckd) && elderly){
     notes.push('フレイルなら<b>たんぱく質を下限まで削らない</b>');
     more.push('高齢でサルコペニア・フレイルがあるときは、腎機能の保持より低栄養の回避を優先する場面がある。');
+  }
+  if (ckd && !hd){
+    if (stress) notes.push('異化亢進時は<b>たんぱく質を制限しない</b>');
+    else if (stage !== 'g12' && lo < 30) notes.push('たんぱく質制限中は <b>30 kcal/kg 以上</b>が望ましい');
+    more.push('カリウムは、高カリウム血症が無ければ制限しない（摂取の目安は男性 2500 mg 以上、女性 2000 mg 以上）。');
+    if (!stress) more.push('サルコペニアがあるときのたんぱく質の上限の目安：' + (stage === 'g12' ? '1.5 g/kg。'
+      : stage === 'g45' ? '原則は制限を優先し、病態により 0.8 g/kg まで緩和。'
+      : '緩和する場合 1.3 g/kg、制限を優先する場合 ' + (stage === 'g3a' ? '1.0' : '0.8') + ' g/kg。'));
   }
   if ((hd || ckd) && dm){
     more.push('糖尿病と腎臓の指示が両方かかっています。エネルギーは重なりを採りましたが、'
